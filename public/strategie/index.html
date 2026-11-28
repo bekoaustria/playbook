@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategic Tasks 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: sachlich, wie ein Projektbüro – klar, dicht, verlässlich
+   IDEA: Jahresplan an der Wand – Zeitstrahl mit Säulen, Meilensteinen und Forecast-Terminen
+   PICTURE: der Zeitplan (Gantt) selbst, mit ◆ für das maßgebliche Forecast-Meeting
+   COLOUR and TYPE: Beko-Blau als Fläche, Weiß, ein Rot (elektrabregenz) nur für Warnungen; Figtree
+   LAYOUT: Kopfband mit Kennzahlen, Reiter, darunter Arbeitsfläche bis 1320px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f9,#0d1722);--card:light-dark(#ffffff,#132233);--ink:light-dark(#0e1b2a,#e7eef6);--mute:light-dark(#5b6b7d,#9fb0c2);
+--line:light-dark(#dfe5ec,#26384c);--blue:#01237b;--blue2:light-dark(#e8f0fb,#1a3150);--red:#d1132a;--ok:#1f8a4c;--warn:#c77700;--soft:light-dark(#f7f9fc,#0f1d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--blue);color:#fff;padding:22px max(4vw,16px) 0}
+.top .in{max-width:1320px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+.brand b{font-size:15px;letter-spacing:.2px}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.08;margin:10px 0 6px;font-weight:800;text-wrap:balance}
+.sub{margin:0 0 16px;max-width:860px;opacity:.92}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 18px}
+.kpi{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:13px;opacity:.9}
+.kpi.bad b{color:#ffd0d6}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:none;background:none;border:0;color:#fff;opacity:.85;padding:11px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;font-weight:600;min-height:44px}
+.tab.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 6px}
+.small{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.del{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.lbtn{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:2px;font-weight:600}
+a{color:var(--blue)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+label.f input,label.f select,label.f textarea{font-size:16px;color:var(--ink);font-weight:400}
+input[type=text],input[type=date],input[type=number],input[type=search],input[type=email],input[type=url],input[type=password],select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--soft);min-height:40px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px}
+.full{grid-column:1/-1}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;cursor:pointer;font-size:13px;font-weight:600;min-height:34px}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.st-offen{background:var(--blue2);color:var(--blue)}
+.st-arbeit{background:#fff1d6;color:#8a5300}
+.st-erledigt{background:#dcf3e5;color:#13643a}
+.st-blockiert{background:#fde1e4;color:#a50e20}
+.st-verschoben{background:#ececec;color:#555}
+.sup{background:#1C2B39;color:#fff}
+.ext{background:light-dark(#e3f4ea,#14331f);color:#13643a}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
+td.num,th.num{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.scroll{overflow-x:auto}
+.late{color:var(--red);font-weight:700}
+.warn{color:var(--red);font-weight:600}
+.note{border-left:4px solid var(--blue);background:var(--soft);padding:10px 12px;border-radius:8px;margin:10px 0}
+.note.bad{border-left-color:var(--red)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--blue)}
+.pil{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 60px;gap:10px;align-items:center;padding:6px 0}
+/* Gantt */
+.gantt{min-width:1040px}
+.g-h,.g-r{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.g-h{position:sticky;top:0;background:var(--card);z-index:4;border-bottom:1px solid var(--line)}
+.g-lab{padding:7px 10px 7px 0;font-size:13px}
+.g-lab b{display:block;font-size:14px;line-height:1.25}
+.g-t{position:relative;min-height:44px}
+.g-m{position:absolute;top:6px;font-size:12px;color:var(--mute);font-weight:700}
+.g-fc{position:absolute;top:24px;width:7px;height:7px;margin-left:-3px;background:var(--mute);transform:rotate(45deg);opacity:.6}
+.g-grid{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.g-today{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);z-index:3}
+.g-r{border-bottom:1px solid var(--line);cursor:pointer}
+.g-r:hover{background:var(--soft)}
+.g-p{grid-column:1/-1;font-weight:800;font-size:13px;padding:12px 0 4px;display:flex;align-items:center;gap:8px}
+.g-p i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.g-b{position:absolute;top:14px;height:16px;border-radius:5px;min-width:5px}
+.g-b.done{opacity:.45}
+.g-b.late{outline:2px solid var(--red);outline-offset:1px}
+.g-prog{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.22);border-radius:5px 0 0 5px}
+.g-ms{position:absolute;top:16px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--card);border:2px solid var(--ink);z-index:2}
+.g-ms.done{background:var(--ok);border-color:var(--ok)}
+.g-ms.late{border-color:var(--red);background:var(--red)}
+.g-dia{position:absolute;top:15px;width:13px;height:13px;margin-left:-6px;background:#1C2B39;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px #1C2B39;z-index:3}
+.g-dia.late{background:var(--red);box-shadow:0 0 0 1px var(--red)}
+.g-b.ph{height:8px;top:18px;border-radius:2px}
+.g-dia.pm{width:11px;height:11px;top:16px}
+.pp-g .g-t{min-height:30px}.pp-g .g-b{top:8px;height:14px}.pp-g .g-b.ph{top:11px;height:7px}.pp-g .g-dia{top:9px}.pp-g .g-lab{font-size:13px;padding-top:5px;padding-bottom:5px}
+table.pp td{padding:4px 5px;vertical-align:middle}table.pp input,table.pp select{min-height:34px;padding:5px 7px;font-size:14px}table.pp select{min-width:112px}
+table.pp tr.pp-par td{background:var(--soft)}table.pp tr.pp-par input[data-pf=name]{font-weight:700}
+table.pp tr.pp-warn td{background:light-dark(#fff3f4,#2a1418)}
+.pp-name{display:flex;gap:3px;align-items:center;min-width:260px}.pp-name input{flex:1}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:6px;min-width:28px;height:30px;cursor:pointer;font-size:13px;padding:0 5px}.ib.on{background:#1C2B39;color:#fff}.ib.del{color:var(--red)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px;border-radius:3px}
+/* Dialog, Toast, Savebar */
+.ov{position:fixed;inset:0;background:rgba(5,15,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.dlg{background:var(--card);border-radius:14px;max-width:920px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg.sm{max-width:460px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;z-index:60;max-width:92vw;font-weight:600;display:none}
+#savebar{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--mute);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.login{max-width:420px;margin:8vh auto}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;background:var(--soft)}
+.drop.on{border-color:var(--blue)}
+.agenda{border-left:4px solid #1C2B39;padding:4px 0 4px 14px;margin:0 0 18px}
+@media(max-width:700px){.g-h,.g-r{grid-template-columns:200px minmax(0,1fr)}.pil{grid-template-columns:minmax(0,1fr) 90px 44px}}
+@media(max-width:600px){table.stack thead{display:none}table.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px;font-weight:700}table.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.g-b{transition:opacity .2s}}
+@media print{.top .tabs,#savebar,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><a id="pb-home" href="../" hidden style="color:#fff;font-weight:700;text-decoration:none">‹ Beko Austria Playbook</a><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAABBCAYAAAB8Z16lAAAKxUlEQVR42u2dfWxVdxnHP63MNuNlwnKRFy/UDSawLYWVYTS1hblEFjS6BExaE6cZtLLM+NZSdWZLq9OwYqLOhFEwZmpgkW3sDw3zZQgdumhoKJmWLTORtVKwTbpIh2mDy/GP33PD9XJfznl+v3vPOeU8yU1D6Xl7ft/z/J6X7/PcKs/zCCiLgfnAImABcIP8fq78nJSfV4Ah4CIwQSKJVFBmZYH1E8BK4A759xIgVYZrjgB/A/4AHEhAn0g5pMrzvK3A4ZDv4xDwdWA4WZJEXEh1RCxmC/CmAPueZFkScQHsKEkaeAkYnOF6XwAcBKaAsQCfQWBrAlv/PnbUpF4WfTfw2AzUe40E4DWKOOY9CWzjZ7FzF/9RsWyJJDJjgJ3tfyfgTmTGARvgXmBXslyJzDRgp4DWZLkSmWnABliVuCSJVALYZzDVyaoin5uBdqDfUTC5JlmyRMoN7P8CF0r8zQTQBzQL0Pdb3u8SoC1ZtkSi5oq0AR+1OH4esDFZtkSi6GMfswgEa4ClybIlEtXgcVB89EQSmVHAPgv8LlF/IsxArsgbEdPFVvH/6zB89AVArfzfqATKfwWOijuViD9ZA3wcWAvcBizM0uuUJBgyuv0z8GzcgT0ZAaX3Ag9QmoiUwhCzNgMdXG2Y+DHwRMSBdRBTuZ2yOEct8CUMb96PdAOfFJ3hg9GZ0W1GpoHnga/5yLxFDtirFMdMA69bXncx8AzQhD3FdjfQAzwJdEYQ1H0Yro2t7PEB6kbgB0ADbmoWLfIZBx4KasnD8rGXAhsUx41hWspsrNeoA1DnLkIHpkkiSlzp+3OsIBbdTT0l/uYU8LIjUOfbLQ+LfhdHHdjvVyp9LMB2mGtNhh1Zr2IW/LC4N1GQNrknGxkAvl3EbewVF6eByjShjPrVbxjAXq3kfIwrrXWLWJN0hZ6vA9gbMqj3ApsszzEOfBmTwSpkpTtkx6qkdMi1IwXspcBvlCAbVfixbSERp74QouVuBD7kAHDtwEkK1yEaQnxxG0o1fldXOJD5pxLUI8DDAY/ZDuwLUfkPEA6H/BGf2YhSoD5SBNT1EIn+2MFKA3uZBFJ98mZ5wA6LLfE7RaxHocDpu4TPId8iuoiTC9Ij65ZPTkQE1GT1xh50ne5rEMCWU8aBb2IG6wRxd7ZZDPuZxhQKznO1wKBdzCbgG8DOmLgghzCpvUIvzQchkq2DB8gpmkW50WAE+FhAUCNWskXJL78dU4xoxhC1WjEVsyqxZNOK894toIu6CzIgccFkgerhFgd++4tidJbLZ5v8zlZe4uqIPSOe593jRUumPM/r9jwPxafR87xhxTX7Apx/UHH+vTnnWex53lHFecY8z9ue5756RW9aGZNnK/TcJyzX1I9+By2v0Zt9vuqIWehtYjG1s0Q+rAhODwVoXjiJKaOPB7xGXRl97TXiV9eUKQOyFVN3sDm3H/2uxa7TqiPbakcJ2Asx8/taLHzMoDzvfsUxB4CnFfHI5jLp7fuWqbdiGRCABy1qAHuKBKL5pFkMnA24IwfsGlmgzOivboJzT+oDBqbHlff6esAFSAHryqCzbktQ95QA3jIClLHz7MCaGsLnFDtiRnZmrHZ1xKdAjeFvSOUCxTDLs8APlff3a8wo5CByk2MdrZOALlWGDEhGvojpM9VIF3AaXYfVsEWKdX4cxi+kJOLt8+FnBs08nEc/afYCcE7hC7ucJNtpYa2LZUCyZYPyxRm3dCn6LKz2g3GaK7IDQ/Av5oakAyrettFhWDFh9RYHuvgPJjd+r4WL8LhPazpbeY0XAhbU8gFbyx/fCNGdtppPNskDtxUor6LgZbdck//Ed5PEnYrg2PYbIqaA90kgqj3XV0sEi2RVbxcqr3HKwXpPKNd1NTB3lmVCf70P92CjWJeUA7/7U6K0vhxLuFLh4uxAX+bX3v8yR+y2lIXf65ewv5KrLVwaV8RW/iI7cY1ibcvqigwJAFvlza/CvsqUwnRTZMtyrp+RDGkLUPcQrI0thZnjogG1C2BfsDh2TqV97PsEiOOWLWV7c/zAm0jENgNCHs6N1l267OCeXwUuKY+9NYzgcRiTqjpjsaXfnWNZlsQEYO8K4Zr9FO+CKaVrFF1OU7jxsbXy7rCyIueBz6MjFWUCse0xtJzvhHDNJuAjiuPmK693met8jPBpTHe3FtgbSMSv7KugIZidzMeGP1m4Ix+4DgE6brHLPYpJ4fmVt9DPqqkNWU8Xwwb2OUcR9FRMgPm2g+f8mTI+SWM42+sCNl2gKES5kBUWx/47CpXHUcst71xMvrZ62sF91mKIW6+g73rqxF/G4zz6lORsR43f85THXopT5bHoG6rY0l/ATC5aVKntEZPbt5UbMSy2OnRU2BYBbacPHV1ClzdPOXjODcqszEgUSuqzsU/VncbQSJsCDpB/R4A2FNOXuRdDC6hXVi/HKV6wecPCxVuLv7J9Mbldedw/gMnqiDD4sEwr/V0RfNbFfJc6Ji6JNpjcTfGRbEcwOWmNbMFwNrDoCtIGoMfDzorMBT7r6FwTSosQ9++z2YndLMNflMiUXLbw5W+2uK9vWfjXPwkb2PXoSUjTOS7Ea4pMQRr4zAyILx63rOI+RmEu+3GLrNVDSuYkcj81ynToW2ECezVm/rFWxjANCGQ12b6irMqdiDmwT2K+HWLawsA8UqAF7Cn0WasW/p/64FeOoqfL7s1QB6pDmi132jJyHuNa+uUA+pLzYMy/Q7LT0iXZjCngkIdhZ8Oyeyagr90mbkyNRfMwlQb2GrGOL1uOCig0dfWP6Gmx9ZgexlMOAN6IoeuOVXjqarvFyw1mkOauAtmXEYvEwAn88dC3Az+y7OGcdDHibJaA4G0MYy+74jQHk4e8U35ucjhudrhADvYs8JzlmIOGrCbdAUzT7qviz1/MerYVwHvFT18B3AXcEcJI3Vy9PCcgSllkSkZyZpAfE52kLcD9ppyztUCl8rcOpre2u5rdV6/o1MYBV6JYY+/zmIbZFkejam2VXScLV6nK6PfEmNg8/08x+esjOTx62ymrma/emM5KI6Yd7laTcZndR4F2tL4Sab/DjvgnOMrRV9p3f9jSJanBjKVozPM1J+OOWuTSDkHdnw8T1TED9X0+/u4IZkIrEZlutarC15wAfmkJwjQmjZgd+D0B/J7osR2biSBt1VXjMHnGkHVFBNjpEK7rAoRNwFdyftfqaDqqK7mViPKx8Tl6dr1ycdsJf6LVwpCu3Wo55BFMAa07T9/qixFgSlYVa3erjjjNs8un+0GRwSvbLIoXLiTMRuOfW05kApPfbssD7j0h6XUAHzyS6gh3Vdc6+tbbZ2XL6g/pWW6r0OD3Qi7ZSdy0lt2fpyh0V4UD9Xa/u3d1xCz0HtliWnHfPNyMIT6dCeHZwmyEaHX0Uu/L84IOiavVVWbrfUhw0ReXnscRYD9m1khtBb62eQjDFV4ufuJ0GbfLLlmM9QU43zcqzjsPXevVkw5ckhQm5ddYIJ6pFYs6gjtDt19r6Ko8z2vElLnLbY1fkwUexHAIhomGLMOMy91E8Oph7nMdCGCdGxUZkyuYSuCEstRvm6FJA7/y2ZyxC/g0wYpcZzBkth7sOCpUeZ5XrCkz0za1SP59A9dyqpHo9Ioo/KJ84tCHSImm1DlZPIdhDH0g7s8VpjRmYWkS+BeGCnHB9YX+B5MnwPcO3as6AAAAAElFTkSuQmCC" alt="Beko" style="height:34px;width:auto;display:block"><span>Beko Austria AG · elektrabregenz · Beko · Indesit</span><span id="who"></span></div>
+  <h1 id="ttl">Strategic Tasks 2027</h1>
+  <p class="sub">Alle strategischen Aufgaben aus dem Commercial Plan mit Zeitplan, Verantwortlichen und Outlook-Terminen. Mengenrelevante Aufgaben folgen der Forecast-Regel: <b>8 Wochen Lieferzeit</b>, Mengen werden im <b>Forecast-Meeting am 2. Dienstag</b> für das übernächste Monat fixiert.</p>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main id="app"><div class="card">Wird geladen …</div></main>
+<div id="toast" role="status"></div>
+<div id="savebar" hidden></div>
+<script>
+{
+/* ---------------- Grundlagen ---------------- */
+const SEED = [{"p": "P1", "t": "Einbau-Anteil erhöhen", "l": "Mehr Einbau im Mix über Küchen-/Möbelkanal und Fachhandel", "g": "42,1 % → 44,6 % der Net Sales (+21 bps GM-Mix)", "k": "Einbau-Anteil (SAP, quartalsweise)", "w": "Sales Austria / Trade Marketing", "s": "2027-01-01", "d": "2027-12-31", "pr": "hoch", "ms": [["Review Q1 Einbau-Anteil", "2027-04-07", "Sales Austria"], ["Review Q2 Einbau-Anteil", "2027-07-07", "Sales Austria"], ["Review Q3 Einbau-Anteil", "2027-10-06", "Sales Austria"]]}, {"p": "P1", "t": "Beko-Marge über Konditionssystem 2027, Core-Range und Amazon/Otto-Modell", "l": "Neues Konditionssystem, Core-Range mit den Kooperationen, Operator-Modell", "g": "GM Beko 26,0 % → 28,2 % (+220 bps, +0,51 Mio. € GM)", "k": "Bruttomarge Beko (Controlling, monatlich)", "w": "Sales Austria / Finance", "s": "2026-12-01", "d": "2027-12-31", "pr": "hoch", "ms": [["Core-Range-Definition mit Expert, EP und RED ZAC starten", "2027-01-15", "Sales Austria"], ["Core-Range mit allen drei Kooperationen vereinbart", "2027-03-31", "Sales Austria"]]}, {"p": "P1", "t": "Indesit als Einstiegsmarke (nur Waschen und Kühlen)", "l": "Indesit gezielt im Einstiegspreis, nicht in Mehrwert-Aktionen", "g": "5,3 % → 10,0 % der Net Sales (+0,81 Mio. € GM)", "k": "Anteil Indesit an Net Sales", "w": "Sales Austria", "s": "2027-01-01", "d": "2027-12-31", "pr": "mittel", "sup": true, "n": "2027-04-01", "ms": [["Indesit-Sortiment 2027 und Listungen festlegen", "2027-01-29", "Sales Austria"]]}, {"p": "P1", "t": "BU-Basis mit Controlling klären", "l": "GM 2025 bei Indesit und Waschmaschinen, fehlender Forecast 2026", "g": "Saubere Vergleichsbasis für den CP 2027", "k": "", "w": "Finance / Sales Austria", "s": "2026-11-27", "d": "2026-12-18", "pr": "hoch", "ms": []}, {"p": "P2", "t": "Kanalausbau Küche und Möbel", "l": "küchenwohntrends, DAN-Showküche, 10 Jahre Geräteschutz", "g": "Mehr Listungen in Küchenstudios und Möbelketten", "k": "GfK-Anteil Küche/Möbel", "w": "Sales Austria", "s": "2027-01-01", "d": "2027-12-31", "pr": "hoch", "ms": [["DAN Küchen: Gespräch POS-Angebot, Lagertransparenz, Exportpreise", "2027-01-22", "Sales Austria"]]}, {"p": "P2", "t": "Matt-Serie Kochfelder und Backöfen – Launch Q1 2027", "l": "Neue Matt-Finish-Geräte komplettieren das Einbau-Portfolio", "g": "Backöfen 6,6 Mio. € (+16 %), Kochfelder 1,3 Mio. € (+43 %), Hauben 0,6 Mio. € (+40 %)", "k": "Stückanteil Kochfelder und Backöfen", "w": "Sales Austria / Produktmanagement", "s": "2026-12-01", "d": "2027-03-31", "pr": "hoch", "sup": true, "n": "2027-03-01", "ms": [["SKU-Commitment an Supply Chain", "2026-12-15", "Produktmanagement"], ["Launch-Paket Fachhandel (App, Flyer, Schulung)", "2027-02-26", "Trade Marketing"]]}, {"p": "P2", "t": "Path2Win Rollout elektrabregenz", "l": "Ausbau über CAPEX, bevorzugt ElectronicPartner und unabhängige Händler; jeder Partner mit Absatzprognose und Kundenbestätigung", "g": "End Caps 28 → 45", "k": "Sell-out, GP-Beitrag vs. Cost to date", "w": "Sales Austria / Trade Marketing", "s": "2027-01-01", "d": "2027-12-31", "pr": "mittel", "ms": [["Partnerliste 2027 mit Absatzprognose", "2027-02-26", "Sales Austria"], ["Beobachtungsliste prüfen (Stickelberger, Lehrner, EP Theussl)", "2027-03-31", "Sales Austria"]]}, {"p": "P2", "t": "Cooking Weeks und Austria’s next Küchenchef:in", "l": "Kundenkonversion am Küchen-POS", "g": "Höherer Sell-out Einbau, Anteil MediaMarkt 039", "k": "Sell-out Einbau", "w": "Trade Marketing", "s": "2027-02-01", "d": "2027-10-31", "pr": "mittel", "sup": true, "n": "2027-05-01", "ms": []}, {"p": "P2", "t": "küchenwohntrends 28.–30.4.2027, Messezentrum Salzburg", "l": "elektrabregenz-Einbauwelt mit Fokusgeräten (Muldenlüfter, Matt-Serie, Dampfgarer)", "g": "Messeabschlüsse zählen in die Kitchen Value Weeks", "k": "Messeorder, Neukunden Küchenkanal", "w": "Sales Austria / Marketing", "s": "2027-01-11", "d": "2027-04-30", "pr": "hoch", "sup": true, "n": "2027-04-15", "ms": [["Standkonzept und Budget freigeben", "2027-02-12", "Marketing"], ["Messe-Konditionen festlegen", "2027-03-12", "Sales Austria"]]}, {"p": "P2", "t": "Kompetenzzentrum DAN – Trainingskalender 2027", "l": "Produkt- und Verkaufstrainings, ergänzt durch die elektrabregenz-Schulungsapp", "g": "Geschulte Berater:innen je Standort, mehr Fokusgeräte im Set", "k": "Trainings, Teilnehmer:innen", "w": "Sales Austria", "s": "2026-12-01", "d": "2027-01-29", "pr": "mittel", "ms": []}, {"p": "P2", "t": "Roadshow GIGA (XXXLutz, Möbelix, Mömax) 1.4.–30.9.2027", "l": "Produktneuheiten 2027, Aktionskalender, Verkaufsargumente", "g": "elektrabregenz-Einbausets je Haus", "k": "Sets je Haus", "w": "Sales Austria / Trade Marketing", "s": "2027-01-15", "d": "2027-09-30", "pr": "mittel", "ms": [["Häuser, Termine je Station, Budget und Messgrößen festlegen", "2027-02-26", "Sales Austria"]]}, {"p": "P3", "t": "IT: Konditionssystem 2027 in SAP", "l": "Setup bis Dezember 2026, Backlog Q1 2027", "g": "Voraussetzung für +220 bps Beko-Marge", "k": "Go-live", "w": "HQ IT / NE IT", "s": "2026-11-01", "d": "2027-03-31", "pr": "hoch", "ms": [["Setup produktiv", "2026-12-31", "HQ IT"]]}, {"p": "P3", "t": "Consumer Care: klare SLAs und Prozess-Owner", "l": "SLAs für Reaktionszeit und First-Time-Fix", "g": "NPS 60 (2027), 70 (2028), 80 (2029)", "k": "NPS, First-Time-Fix, Reaktionszeit", "w": "Consumer Care (HQ)", "s": "2026-12-01", "d": "2027-03-31", "pr": "hoch", "ms": []}, {"p": "P3", "t": "Supply: Mengenflexibilität für neue elektrabregenz-Einbau-SKUs", "l": "Vereinbarung vor dem SKU-Commitment", "g": "Kochfelder 4,2 → 7,0 Tsd. Stück", "k": "Lieferfähigkeit Einbau", "w": "Supply Chain / Produktmanagement (HQ)", "s": "2026-11-27", "d": "2026-12-15", "pr": "hoch", "sup": true, "n": "2027-03-01", "ms": []}, {"p": "P4", "t": "Inside Sales übernimmt Kunden bis 10.000 € Net Sales", "l": "600 Kunden, Kontaktrhythmus, Aktions-Push, Nachbestellung über Händler-App, Reaktivierung", "g": "Segment +20 % (ca. +0,3 Mio. € Net Sales)", "k": "Net Sales Segment, reaktivierte Händler", "w": "Sales Austria", "s": "2027-01-01", "d": "2027-03-31", "pr": "mittel", "ms": [["Besetzung Inside Sales", "2027-01-15", "Sales Austria"], ["Übergabe der Kunden je Gebiet", "2027-02-26", "Sales Austria"], ["Anrechnung im Provisionsmodell Let’s Win 2027", "2027-01-29", "Sales Austria / Finance"]]}, {"p": "P4", "t": "Service als Wachstumshebel: mind. 11 neue Servicepartner", "l": "Je Bundesland ein Servicepartner, Wien und Oberösterreich je zwei – mit Consumer Care und Kooperationen", "g": "Gewichtete Distribution Beko 56 → 73, elektrabregenz 70 → 84", "k": "Neue Servicepunkte, NPS", "w": "Sales Austria / Consumer Care", "s": "2027-01-01", "d": "2027-12-31", "pr": "mittel", "ms": [["Zielliste Servicepartner je Bundesland", "2027-02-12", "Consumer Care"]]}, {"p": "P4", "t": "Jahresgespräch MediaMarkt mit CCO", "l": "Ziel, Aktionsplan, Nachweispflicht; Zahlung nur gegen Nachweis", "g": "MediaMarkt im Plan, Fokus Beko und elektrabregenz", "k": "Net Sales MediaMarkt", "w": "Sales Austria", "s": "2026-12-01", "d": "2027-01-29", "pr": "hoch", "ms": []}, {"p": "P4", "t": "Aktionskalender 2027 mit Expert, ElectronicPartner und RED ZAC abstimmen", "l": "Rotation laut Promotion-Kalender, ein Mehrwert pro Gerät", "g": "Abgestimmter Kalender je Partner", "k": "", "w": "Sales Austria", "s": "2026-11-27", "d": "2026-12-18", "pr": "hoch", "ms": []}, {"p": "P4", "t": "Saison-Promotions 2027: Mechaniken und Aktionsgeräte", "l": "Sieben Saison-Promotions – Winterschlussverkauf zuerst; Kalkulation je Aktion nach der Customer Negotiation", "g": "Aktionen nur ab NSP > 370 €", "k": "Kosten je Aktion vs. Kalkulation", "w": "Sales Austria", "s": "2026-11-27", "d": "2027-01-29", "pr": "hoch", "sup": true, "n": "2027-02-01", "ms": [["Kalkulationen Februar-Aktionen freigegeben", "2026-12-21", "Sales Austria / Controlling"]]}, {"p": "P4", "t": "Ersatz für die Grundig-Prämie der Kitchen Value Weeks", "l": "Neue Prämien, z. B. KitchenAid, WMF, Zwilling", "g": "Kitchen Value Weeks 1.4.–30.6.2027 mit attraktiver Zugabe", "k": "", "w": "Sales Austria / Marketing", "s": "2026-11-27", "d": "2026-12-31", "pr": "hoch", "sup": true, "n": "2027-04-01", "ms": []}, {"p": "P4", "t": "Amazon/Otto: Operator-Modell mit ElectronicPartner", "l": "Eskalation der Umsatzzuordnung in NE (ca. 11,5 Mio. €/Jahr in DE gebucht)", "g": "Umsatz in Österreich ausgewiesen", "k": "", "w": "Sales Director", "s": "2027-01-01", "d": "2027-06-30", "pr": "mittel", "ms": []}, {"p": "P4", "t": "White Spot Westösterreich besetzen", "l": "Mit genehmigtem Headcount", "g": "Partnerbetreuung West gesichert", "k": "", "w": "Sales Director", "s": "2027-01-01", "d": "2027-03-31", "pr": "mittel", "ms": []}, {"p": "P5", "t": "App für Händler: Schulung, Sortiment, Aktionen, Garantieregistrierung", "l": "elektrabregenz- und Beko-App für den Fachhandel", "g": "Aktive App-Nutzer:innen (Zielwert offen)", "k": "Aktive Nutzer:innen", "w": "Sales Austria / Trade Marketing", "s": "2027-01-01", "d": "2027-12-31", "pr": "mittel", "ms": [["KPI-Zielwerte festlegen", "2027-01-29", "Sales Austria"]]}, {"p": "P5", "t": "AD-App Kondition 2027 (Let’s Win) ausrollen", "l": "Kondition, Planung je Kunde, Kategorie und Monat, Ziele und Besuchsberichte", "g": "Alle Außendienstler:innen arbeiten in der App", "k": "Nutzung AD-App", "w": "Sales Austria", "s": "2026-12-01", "d": "2027-01-31", "pr": "hoch", "ms": []}, {"p": "P5", "t": "Flyer & Action Creator", "l": "Flyer und Aktionen im Markendesign in Minuten", "g": "Per KI erstellte Flyer und Aktionen (Zielwert offen)", "k": "Anzahl Flyer/Aktionen", "w": "Trade Marketing", "s": "2027-01-01", "d": "2027-12-31", "pr": "niedrig", "ms": []}, {"p": "P5", "t": "Online-Sichtbarkeit und Markenbekanntheit", "l": "KI-optimierter Content für Suche, Händler-Listings und Social Media", "g": "Gestützte und ungestützte Bekanntheit (Zielwerte offen)", "k": "Bekanntheit, Reichweite", "w": "Marketing", "s": "2027-01-01", "d": "2027-12-31", "pr": "niedrig", "ms": []}, {"p": "P6", "t": "Launch neue Waschserie (Q2 2027)", "l": "Produktneuheit Q2", "g": "Waschmaschinen-Umsatz stabilisieren (−15,4 % 2026)", "k": "Net Sales Waschen", "w": "Produktmanagement / Sales Austria", "s": "2027-01-15", "d": "2027-06-30", "pr": "hoch", "sup": true, "n": "2027-04-01", "ms": []}, {"p": "P6", "t": "Pet Hair Care (elektrabregenz) – Media-Launch 15.6.2027", "l": "Name noch in Klärung (FELLness oder Pet Hair Removal)", "g": "Erfolgreicher Media-Launch", "k": "", "w": "Marketing / Produktmanagement", "s": "2027-02-01", "d": "2027-06-15", "pr": "mittel", "sup": true, "n": "2027-06-01", "ms": [["Produktname entscheiden", "2027-02-26", "Marketing"]]}, {"p": "P6", "t": "HomeWhiz-Launch mit Energieversorger-Angebot", "l": "Zusatzgarantie nach Registrierung – Partner für 2027 noch offen", "g": "Partner vertraglich fixiert", "k": "", "w": "Marketing", "s": "2027-01-01", "d": "2027-06-30", "pr": "niedrig", "ms": []}, {"p": "P6", "t": "Elektrofachhandelstage 24.–25.9.2027, Design Center Linz", "l": "Beko und elektrabregenz mit Neuheiten 2028, Aktionskalender Q4, Messeorder-Konditionen", "g": "Messeorder Herbst", "k": "Messeorder", "w": "Sales Austria / Marketing", "s": "2027-05-03", "d": "2027-09-25", "pr": "mittel", "sup": true, "n": "2027-10-01", "ms": []}];
+const PILLARS = {
+  P1:{ n:'1 · Profitabler Produkt- und Markenmix', c:'#01237b' },
+  P2:{ n:'2 · Einbau-Wachstum', c:'#00897b' },
+  P3:{ n:'3 · Enabler aus HQ', c:'#6a4bc4' },
+  P4:{ n:'4 · Kanal, Partner und Promotions', c:'#d47500' },
+  P5:{ n:'5 · Digital und KI', c:'#0091c2' },
+  P6:{ n:'6 · Produktneuheiten und Messen', c:'#b0306a' },
+  PX:{ n:'Sonstige', c:'#6b7785' } };
+const STATUS = { offen:'Offen', arbeit:'In Arbeit', erledigt:'Erledigt', blockiert:'Blockiert', verschoben:'Verschoben' };
+const PRIO = { hoch:'Hoch', mittel:'Mittel', niedrig:'Niedrig' };
+const MONTHS = ['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const APP_VERSION = '2026-11-27 · 5';
+const API_BASE = location.pathname.replace(/\/[^\/]*$/, '');
+const S = { mode:'', db:null, user:null, canEdit:false, pw:'', plan:null, dirty:false, saving:false, view:'start', f:{ q:'', p:'all', st:'open', who:'' }, sel:null, imp:null, timer:null, ver:[] };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
+const isIso = s => /^\d{4}-\d\d-\d\d$/.test(String(s || ''));
+const toU = s => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
+const fromU = t => { const d = new Date(t); return iso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); };
+const addDays = (s, n) => fromU(toU(s) + n * 864e5);
+const diffDays = (a, b) => Math.round((toU(b) - toU(a)) / 864e5);
+const monthsAdd = (s, n) => { const y = +s.slice(0,4), m = +s.slice(5,7) - 1 + n; return iso(y + Math.floor(m / 12), ((m % 12) + 12) % 12 + 1, 1); };
+const fmt = s => isIso(s) ? s.slice(8,10) + '.' + s.slice(5,7) + '.' + s.slice(0,4) : '–';
+const fmtD = s => isIso(s) ? WD[new Date(s + 'T12:00:00Z').getUTCDay()] + ', ' + fmt(s) : '–';
+const clone = o => JSON.parse(JSON.stringify(o));
+const rid = () => Math.random().toString(36).slice(2, 9);
+function today(){ const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Vienna', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date()).forEach(x => p[x.type] = x.value); return p.year + '-' + p.month + '-' + p.day; }
+function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms || 3500); }
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch(e){ return null; } };
+const ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch(e) {} };
+
+/* ---------------- Forecast-Regel ----------------
+   8 Wochen Lieferzeit; Forecast-Meeting jeden 2. Dienstag im Monat – dort werden die Mengen für das übernächste Monat fixiert.
+   Maßgeblich ist das letzte Forecast-Meeting im Monat M-2 (oder früher), das mindestens 8 Wochen vor dem Bedarfstermin liegt. */
+const ltWeeks = () => (S.plan && +S.plan.settings.ltWeeks) || 8;
+function fcMeeting(y, m){ while (m < 1){ m += 12; y--; } while (m > 12){ m -= 12; y++; } const wd = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return iso(y, m, 1 + ((2 - wd + 7) % 7) + 7); }
+function fcInfo(need){
+  if (!isIso(need)) return null;
+  const y = +need.slice(0,4), m = +need.slice(5,7), lt = addDays(need, -ltWeeks() * 7);
+  let k = 2, d = fcMeeting(y, m - k); while (d > lt && k < 6){ k++; d = fcMeeting(y, m - k); }
+  return { date:d, lt, month: need.slice(0,7) };
+}
+const monthName = ym => MONTHS[+ym.slice(5,7) - 1] + ' ' + ym.slice(0,4);
+function fcFor(d, l){ const m = [...new Set(l.map(t => (t.need || t.start).slice(0,7)))].sort(); return m.length ? 'Mengen fix für Bedarf ' + m.map(monthName).join(', ') : 'Mengen für ' + monthName(monthsAdd(d, 2)); }
+function nextMeetings(from, n){ const out = []; let y = +from.slice(0,4), m = +from.slice(5,7); while (out.length < n){ const d = fcMeeting(y, m); if (d >= from) out.push(d); m++; if (m > 12){ m = 1; y++; } } return out; }
+
+/* ---------------- Datenmodell ---------------- */
+function normTask(t){
+  t = t && typeof t === 'object' ? t : {};
+  const ms = (Array.isArray(t.ms) ? t.ms : []).filter(Boolean).map(x => ({ id: String(x.id || 'm' + rid()), text: String(x.text || ''), date: isIso(x.date) ? x.date : '', who: String(x.who || ''), done: !!x.done, mailedAt: x.mailedAt || null }));
+  return { id: String(t.id || 't' + rid()), p: PILLARS[t.p] ? t.p : 'PX', title: String(t.title || ''), lever: String(t.lever || ''), goal: String(t.goal || ''), kpi: String(t.kpi || ''), who: String(t.who || ''),
+    start: isIso(t.start) ? t.start : '', due: isIso(t.due) ? t.due : '', status: STATUS[t.status] ? t.status : 'offen', prog: Math.max(0, Math.min(100, parseInt(t.prog, 10) || 0)), prio: PRIO[t.prio] ? t.prio : 'mittel',
+    supply: !!t.supply, need: isIso(t.need) ? t.need : '', ms, plan: normRows(t.plan), team: String(t.team || ''), ext: t.ext && typeof t.ext === 'object' && t.ext.app ? { app: String(t.ext.app), id: String(t.ext.id || ''), url: /^https:\/\//.test(t.ext.url || '') ? String(t.ext.url) : '' } : null, log: Array.isArray(t.log) ? t.log.slice(-50) : [], notes: String(t.notes || ''), src: String(t.src || ''), upd: t.upd || null };
+}
+function normPlan(p){
+  p = p && typeof p === 'object' ? p : {};
+  const st = p.settings && typeof p.settings === 'object' ? p.settings : {};
+  return { v:1, title: String(p.title || 'Strategic Tasks 2027'), tasks: (Array.isArray(p.tasks) ? p.tasks : []).map(normTask),
+    people: p.people && typeof p.people === 'object' && !Array.isArray(p.people) ? Object.fromEntries(Object.entries(p.people).map(([k, v]) => [String(k), String(v || '')])) : {},
+    settings: { flowUrl: String(st.flowUrl || ''), ltWeeks: Math.max(1, Math.min(26, parseInt(st.ltWeeks, 10) || 8)), fcInvite: String(st.fcInvite || ''), mailFlowUrl: String(st.mailFlowUrl || ''), msMail: st.msMail && typeof st.msMail === 'object' ? st.msMail : {}, hubPeople: Array.isArray(st.hubPeople) ? st.hubPeople.map(String) : [] },
+    calSync: p.calSync && typeof p.calSync === 'object' ? p.calSync : {}, updatedAt: p.updatedAt || null };
+}
+function seedPlan(){
+  const tasks = SEED.map((x, i) => normTask({ id:'cp' + pad(i + 1), p:x.p, title:x.t, lever:x.l, goal:x.g, kpi:x.k, who:x.w, start:x.s, due:x.d, prio:x.pr, supply:!!x.sup, need:x.n || '', src:'CP 2027', status: x.s <= today() ? 'arbeit' : 'offen',
+    ms:(x.ms || []).map((m, j) => ({ id:'m' + (j + 1), text:m[0], date:m[1], who:m[2] })) }));
+  const people = {}; tasks.forEach(t => whoNames(t.who).forEach(n => { if (!/@/.test(n)) people[n] = ''; }));
+  people['Harald Kasperowski'] = 'harald.kasperowski@beko.com';
+  return normPlan({ title:'Strategic Tasks 2027', tasks, people, settings:{ ltWeeks:8 } });
+}
+const whoNames = s => String(s || '').split(/\s*(?:\/|,|;|\+|&|\bund\b)\s*/i).map(x => x.trim()).filter(Boolean);
+function whoMails(s){
+  const out = [], P = S.plan ? S.plan.people : {};
+  whoNames(s).forEach(n => { if (/^\S+@\S+\.\S+$/.test(n)) out.push(n.toLowerCase()); else { const k = Object.keys(P).find(k => k.toLowerCase() === n.toLowerCase()); if (k) String(P[k]).split(/[;,\s]+/).filter(m => /@/.test(m)).forEach(m => out.push(m.toLowerCase())); } });
+  return [...new Set(out)];
+}
+/* Alle Termine einer Aufgabe: Meilensteine, Fälligkeit, Forecast */
+function events(t){
+  const ev = t.ms.filter(m => m.date).map(m => ({ uid: t.id + '-' + m.id, kind:'ms', date:m.date, text:m.text, who:m.who || t.who, done:m.done || t.status === 'erledigt' }));
+  if (t.due) ev.push({ uid: t.id + '-due', kind:'due', date:t.due, text:'Fällig: ' + t.title, who:t.who, done:t.status === 'erledigt' });
+  const f = t.supply ? fcInfo(t.need || t.start) : null;
+  if (f){ const fcDone = t.status === 'erledigt' || t.ms.some(m => m.done && /forecast|mengen/i.test(m.text));
+    ev.push({ uid: t.id + '-fc', kind:'fc', date:f.date, text:'◆ Forecast-Meeting: Mengen fix für ' + monthName(f.month) + ' – ' + t.title, who:(t.who ? t.who + ' / ' : '') + 'Supply Chain', done:fcDone }); }
+  if (t.plan && t.plan.length){ const R = rollup(t.plan); t.plan.forEach((r, i) => { if (R[i].parent) return; const d = r.ms ? R[i].start : R[i].end; if (!d) return; ev.push({ uid: t.id + '-p-' + r.id, kind: r.ms ? 'pms' : 'pend', date: d, text: (r.ms ? '◆ ' : '') + (r.name || 'Arbeitspaket') + ' – ' + t.title, who: r.who || t.who, done: R[i].prog >= 100 || t.status === 'erledigt' }); }); }
+  return ev.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+const isLate = (e, t0) => !e.done && e.date < t0;
+const taskLate = (t, t0) => t.status !== 'erledigt' && t.status !== 'verschoben' && ((t.due && t.due < t0) || events(t).some(e => isLate(e, t0)));
+
+/* ---------------- Speicher: Claude-Artifact (db) oder Cloudflare (/api/plan) ---------------- */
+async function apiFetch(method, body){
+  const r = await fetch(API_BASE + '/api/plan', { method, cache:'no-store', headers: Object.assign(S.pw ? { authorization:'Bearer ' + S.pw } : {}, body ? { 'content-type':'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { const e = new Error('auth'); e.code = 401; throw e; }
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+async function boot(){
+  let db = null, user = null;
+  if (/^https?:$/.test(location.protocol)){
+    try { const r = await fetch(API_BASE + '/api/ping', { cache:'no-store' }); if (r.ok){ const j = await r.json(); if (j && j.app === 'strategic-tasks'){ S.mode = 'api'; S.sso = !!j.sso; if (API_BASE && j.portal){ const h = $('pb-home'); if (h) h.hidden = false; } return apiBoot(); } } } catch(e) {}
+  }
+  try { if (window.claude && window.claude.use){ [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } } catch(e) {}
+  if (db){
+    S.mode = 'db'; S.db = db; S.user = user;
+    try { S.canEdit = user ? !!(await user.canEdit()) : false; } catch(e){ S.canEdit = false; }
+    try { const me = user ? await user.me() : null; if (me && me.name){ $('who').textContent = 'Angemeldet: ' + me.name; S.meName = me.name; } } catch(e) {}
+    let first = true; const tm = setTimeout(() => { if (first){ first = false; S.plan = S.plan || normPlan({}); render(); toast('Daten konnten nicht geladen werden – bitte Seite neu laden', 7000); } }, 10000);
+    db.doc('plan/main').onSnapshot(snap => {
+      clearTimeout(tm); first = false;
+      const data = snap.exists ? snap.data() : null;
+      if (S.dirty || S.saving) return;
+      S.plan = data ? normPlan(data) : null; render();
+    }, () => { clearTimeout(tm); if (!S.plan){ S.plan = null; render(); } });
+    return;
+  }
+  /* Ohne Speicher (Datei lokal geöffnet): Vorschau mit CP-2027-Vorschlag */
+  S.mode = 'demo'; S.canEdit = true; S.plan = seedPlan(); render(); toast('Vorschau ohne Speicher – Änderungen gehen beim Schließen verloren', 6000);
+}
+async function apiBoot(){
+  S.pw = ssGet('st-pw') || '';
+  if (!S.pw && !S.sso) return renderLogin();
+  try { const j = await apiFetch('GET'); S.canEdit = !!j.canEdit; S.plan = j.plan ? normPlan(j.plan) : null; if (j.user) S.meName = S.meName || j.user; $('who').textContent = (j.user ? j.user + ' · ' : '') + (S.canEdit ? 'Bearbeiten' : 'Nur lesen'); render(); setInterval(apiPoll, 60000); }
+  catch(e){ ssSet('st-pw', null); S.pw = ''; S.sso = false; renderLogin(e.code === 401 ? 'Bitte anmelden.' : 'Server nicht erreichbar.'); }
+}
+async function apiPoll(){ if (S.dirty || S.saving || $('ov')) return; try { const j = await apiFetch('GET'); if (j.plan && j.plan.updatedAt !== (S.plan && S.plan.updatedAt)){ S.plan = normPlan(j.plan); render(); } } catch(e) {} }
+function renderLogin(err){
+  $('kpis').innerHTML = ''; $('tabs').innerHTML = '';
+  $('app').innerHTML = '<form class="card login" id="lg"><h2>Anmelden</h2><p class="small">Passwort für Strategic Tasks (Beko-Team). Mit dem Bearbeiten-Passwort lassen sich Aufgaben ändern, mit dem Lese-Passwort nur ansehen.</p>' + (err ? '<p class="warn">' + esc(err) + '</p>' : '') +
+    '<label class="f">Passwort<input type="password" id="lg-pw" autocomplete="current-password" required></label><p><button class="btn pri" type="submit">Anmelden</button></p></form>';
+  $('lg').addEventListener('submit', e => { e.preventDefault(); S.pw = $('lg-pw').value; ssSet('st-pw', S.pw); apiBoot(); });
+  $('lg-pw').focus();
+}
+function markDirty(){ S.dirty = true; renderSavebar(); clearTimeout(S.timer); S.timer = setTimeout(save, 1500); }
+async function save(){
+  if (!S.dirty || S.saving || !S.canEdit) return;
+  S.saving = true; renderSavebar(); clearTimeout(S.timer);
+  const ev = calPrepare(S.plan);
+  const data = clone(S.plan); data.updatedAt = new Date().toISOString();
+  try {
+    if (S.mode === 'db'){
+      await S.db.doc('plan/main').set(data);
+      try { await S.db.collection('backup').doc(data.updatedAt.replace(/[:.]/g, '-')).set({ at:data.updatedAt, plan:data }); } catch(e) {}
+    } else if (S.mode === 'api'){ await apiFetch('PUT', data); }
+    S.plan.updatedAt = data.updatedAt; S.dirty = false;
+    if (ev.length) await calPush(ev);
+  } catch(e){
+    if (e && e.code === 401){ toast('Anmeldung abgelaufen – bitte neu anmelden. Änderungen sind noch nicht gespeichert.', 8000); ssSet('st-pw', null); }
+    else toast('Speichern nicht möglich – wird erneut versucht', 6000);
+    S.saving = false; renderSavebar(); S.timer = setTimeout(save, 8000); return;
+  }
+  S.saving = false; renderSavebar();
+}
+function renderSavebar(){ const b = $('savebar'); if (!S.canEdit || S.mode === 'demo' && !S.dirty){ b.hidden = S.mode !== 'demo'; b.textContent = 'Vorschau ohne Speicher'; return; } b.hidden = false; b.textContent = S.saving ? 'Speichert …' : S.dirty ? 'Ungespeicherte Änderungen …' : 'Alles gespeichert' + (S.plan && S.plan.updatedAt ? ' · ' + new Date(S.plan.updatedAt).toLocaleTimeString('de-AT', { hour:'2-digit', minute:'2-digit' }) : ''); }
+
+/* ---------------- Dialoge ---------------- */
+function ask(msg, ok){ return new Promise(res => { const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = '<div class="dlg sm" role="dialog" aria-modal="true"><p>' + esc(msg) + '</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="0">Abbrechen</button><button class="btn pri" data-a="1">' + esc(ok || 'OK') + '</button></div></div>';
+  o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b || e.target === o){ o.remove(); res(!!(b && b.dataset.a === '1')); } }); document.body.appendChild(o); o.querySelector('[data-a="1"]').focus(); }); }
+function loadLib(src, g){ if (window[g]) return Promise.resolve(); return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('lib')); document.head.appendChild(s); }); }
+async function saveFile(name, blob){
+  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e) {}
+  if (dl){ try { await dl.save({ filename:name, data:blob }); toast('„' + name + '“ gespeichert'); return; } catch(err){ if (err && err.code === 'declined') return; } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch(e){ toast('Download hier nicht verfügbar'); }
+}
+
+/* ---------------- Rendering ---------------- */
+const TABS = [['start','Übersicht'],['zeitplan','Zeitplan'],['plan','Projektpläne'],['aufgaben','Aufgaben'],['forecast','Forecast-Agenda'],['upload','Upload'],['team','Team & Einstellungen']];
+function render(){
+  if (S.mode === 'api' && !S.pw) return renderLogin();
+  renderSavebar();
+  $('tabs').innerHTML = TABS.filter(([k]) => S.canEdit || (k !== 'upload' && k !== 'team')).map(([k, l]) => '<button type="button" class="tab' + (S.view === k ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join('');
+  if (!S.plan){ $('kpis').innerHTML = ''; $('app').innerHTML = '<div class="card"><h2>Noch keine Aufgaben</h2><p>Der Plan ist leer. ' + (S.canEdit ? 'Den Vorschlag aus dem Commercial Plan 2027 laden oder eine eigene Excel-Liste hochladen.</p><div class="row"><button class="btn pri" id="seed">CP-2027-Vorschlag laden (' + SEED.length + ' Aufgaben)</button><button class="btn" data-tab="upload">Excel hochladen</button></div>' : 'Bitte die Verantwortlichen bitten, Aufgaben anzulegen.</p>') + '</div>'; return; }
+  $('ttl').textContent = S.plan.title;
+  renderKpis();
+  const v = { start:vStart, zeitplan:vGantt, plan:vPlan, aufgaben:vList, forecast:vForecast, upload:vUpload, team:vTeam }[S.view] || vStart;
+  $('app').innerHTML = v();
+  if (S.view === 'upload') bindDrop();
+}
+function stats(){
+  const t0 = today(), T = S.plan.tasks, act = T.filter(t => t.status !== 'verschoben');
+  const done = act.filter(t => t.status === 'erledigt').length, late = act.filter(t => taskLate(t, t0)).length;
+  const soon = T.flatMap(t => events(t).map(e => Object.assign({ t }, e))).filter(e => !e.done && e.date >= t0 && e.date <= addDays(t0, 14)).length;
+  const fc = nextMeetings(t0, 1)[0], fcN = T.filter(t => t.supply && t.status !== 'erledigt' && (fcInfo(t.need || t.start) || {}).date === fc).length;
+  return { n:T.length, done, late, soon, fc, fcN, pct: act.length ? Math.round(act.reduce((s, t) => s + (t.status === 'erledigt' ? 100 : t.prog), 0) / act.length) : 0 };
+}
+function renderKpis(){ const s = stats();
+  $('kpis').innerHTML = [[s.n, 'Aufgaben'], [s.pct + ' %', 'Fortschritt gesamt'], [s.late, 'überfällig', s.late ? 'bad' : ''], [s.soon, 'Termine in 14 Tagen'], [fmt(s.fc).slice(0,6), 'nächstes Forecast-Meeting · ' + s.fcN + ' mengenrelevant']].map(k => '<div class="kpi ' + (k[2] || '') + '"><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>').join(''); }
+const stPill = s => '<span class="pill st-' + s + '">' + STATUS[s] + '</span>';
+const extPill = t => t.ext && t.ext.app === 'aktionen' ? ' <span class="pill ext" title="Wird automatisch aus dem Aktionskalender übernommen">Aktionskalender</span>' : '';
+const supPill = t => extPill(t) + (t.supply ? ' <span class="pill sup" title="Mengenrelevant – Forecast-Regel">◆ Supply</span>' : '');
+
+function vStart(){
+  const t0 = today(), T = S.plan.tasks;
+  const pil = Object.entries(PILLARS).map(([k, p]) => { const l = T.filter(t => t.p === k && t.status !== 'verschoben'); if (!l.length) return ''; const pc = Math.round(l.reduce((s, t) => s + (t.status === 'erledigt' ? 100 : t.prog), 0) / l.length), lt = l.filter(t => taskLate(t, t0)).length;
+    return '<div class="pil"><div><b>' + esc(p.n) + '</b><br><span class="small">' + l.length + ' Aufgaben' + (lt ? ' · <span class="late">' + lt + ' überfällig</span>' : '') + '</span></div><div class="bar"><i style="width:' + pc + '%;background:' + p.c + '"></i></div><div class="num">' + pc + ' %</div></div>'; }).join('');
+  const all = T.flatMap(t => events(t).map(e => Object.assign({ t }, e)));
+  const late = all.filter(e => isLate(e, t0)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const next = all.filter(e => !e.done && e.date >= t0).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 12);
+  const evRows = l => l.map(e => '<tr class="click" data-open="' + esc(e.t.id) + '"><td data-l="Datum" class="' + (isLate(e, t0) ? 'late' : '') + '" style="white-space:nowrap">' + fmtD(e.date) + '</td><td data-l="Termin">' + esc(e.text) + (e.kind === 'ms' ? '<br><span class="small">' + esc(e.t.title) + '</span>' : '') + '</td><td data-l="Verantwortlich">' + esc(e.who) + '</td></tr>').join('');
+  const fcs = nextMeetings(t0, 3).map(d => { const l = T.filter(t => t.supply && (fcInfo(t.need || t.start) || {}).date === d); return '<li><b>' + fmtD(d) + '</b> – ' + esc(fcFor(d, l)) + (l.length ? ': ' + l.map(t => esc(t.title)).join(' · ') : ' <span class="small">(keine strategische Aufgabe)</span>') + '</li>'; }).join('');
+  return '<div class="card"><div class="head"><div><h2>Stand nach Säulen</h2><span class="small">Fortschritt = Mittel aus Aufgaben-Fortschritt (erledigt = 100 %)</span></div>' + (S.canEdit ? '<button class="btn pri" id="new">+ Aufgabe</button>' : '') + '</div>' + pil + '</div>' +
+    (late.length ? '<div class="card"><h2 class="late">Überfällig (' + late.length + ')</h2><div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Termin</th><th>Verantwortlich</th></tr></thead><tbody>' + evRows(late) + '</tbody></table></div></div>' : '') +
+    '<div class="card"><h2>Als Nächstes</h2><div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Termin</th><th>Verantwortlich</th></tr></thead><tbody>' + (evRows(next) || '<tr><td colspan="3" class="small">Keine offenen Termine</td></tr>') + '</tbody></table></div></div>' +
+    '<div class="card"><h2>Nächste Forecast-Meetings</h2><ul>' + fcs + '</ul><button class="lbtn" data-tab="forecast">Zur Forecast-Agenda ›</button></div>';
+}
+
+function vGantt(){
+  const t0 = today(), W0 = monthsAdd(t0, -1), W1 = monthsAdd(t0, 15), tot = diffDays(W0, W1);
+  const pct = d => Math.max(0, Math.min(100, diffDays(W0, d) / tot * 100)).toFixed(3);
+  let hd = '', grid = '';
+  for (let i = 0; i < 16; i++){ const d = monthsAdd(W0, i); hd += '<span class="g-m" style="left:calc(' + pct(d) + '% + 4px)">' + MONTHS[+d.slice(5,7) - 1].slice(0,3) + (i === 0 || d.slice(5,7) === '01' ? ' ' + d.slice(2,4) : '') + '</span><span class="g-fc" style="left:' + pct(fcMeeting(+d.slice(0,4), +d.slice(5,7))) + '%" title="Forecast-Meeting ' + fmtD(fcMeeting(+d.slice(0,4), +d.slice(5,7))) + '"></span>'; grid += '<span class="g-grid" style="left:' + pct(d) + '%"></span>'; }
+  const L = filtered();
+  const rows = Object.entries(PILLARS).map(([k, p]) => { const l = L.filter(t => t.p === k); if (!l.length) return '';
+    return '<div class="g-p"><i style="background:' + p.c + '"></i>' + esc(p.n) + ' <span class="small">(' + l.length + ')</span></div>' + l.map(t => {
+      const s = t.start || t.due, e = t.due || t.start, lt = taskLate(t, t0), ev = events(t);
+      const bar = s ? '<span class="g-b' + (t.status === 'erledigt' ? ' done' : '') + (lt ? ' late' : '') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.4, pct(addDays(e, 1)) - pct(s)).toFixed(3) + '%;background:' + p.c + '" title="' + esc(fmt(s) + ' – ' + fmt(e)) + '"><span class="g-prog" style="width:' + (t.status === 'erledigt' ? 100 : t.prog) + '%"></span></span>' : '';
+      const mk = ev.filter(x => x.kind === 'ms' || x.kind === 'pms' || x.kind === 'fc').map(x => x.kind === 'fc' ? '<span class="g-dia' + (isLate(x, t0) ? ' late' : '') + '" style="left:' + pct(x.date) + '%" title="' + esc(fmtD(x.date) + ' · ' + x.text) + '"></span>' : '<span class="g-ms' + (x.done ? ' done' : isLate(x, t0) ? ' late' : '') + '" style="left:' + pct(x.date) + '%" title="' + esc(fmtD(x.date) + ' · ' + x.text) + '"></span>').join('');
+      return '<div class="g-r" data-open="' + esc(t.id) + '" role="button" tabindex="0"><div class="g-lab"><b>' + esc(t.title) + '</b><span class="small">' + esc(t.who || '–') + ' · ' + fmt(s).slice(0,6) + '–' + fmt(e) + '</span> ' + stPill(t.status) + supPill(t) + '</div><div class="g-t">' + grid + bar + mk + '<span class="g-today" style="left:' + pct(t0) + '%"></span></div></div>'; }).join(''); }).join('');
+  return '<div class="card"><div class="head"><div><h2>Zeitplan</h2><span class="small">16 Monate ab ' + monthName(W0) + ' · Klick auf eine Zeile öffnet die Aufgabe</span></div><div class="row noprint">' + (S.canEdit ? '<button class="btn pri" id="new">+ Aufgabe</button>' : '') + '<button class="btn" id="ics-all">Alle Termine (.ics)</button></div></div>' + filterBar() +
+    '<div class="scroll"><div class="gantt"><div class="g-h"><div class="g-lab small">Aufgabe</div><div class="g-t" style="min-height:34px">' + hd + '</div></div>' + (rows || '<p class="small">Keine Aufgaben für diesen Filter.</p>') + '</div></div>' +
+    '<div class="legend"><span><i style="background:var(--blue)"></i>Laufzeit (dunkler Teil = Fortschritt)</span><span><i style="border-radius:50%;border:2px solid var(--ink)"></i>Meilenstein</span><span><i style="background:#1C2B39;transform:rotate(45deg)"></i>Forecast-Meeting: Mengen fix</span><span><i style="background:var(--red);width:3px"></i>Heute</span><span><i style="background:var(--mute);transform:rotate(45deg);width:8px;height:8px"></i>2. Dienstag (Forecast)</span></div></div>';
+}
+function filterBar(){
+  const F = S.f;
+  return '<div class="row noprint" style="margin-bottom:10px"><label class="f" style="flex:1 1 220px">Suchen<input type="search" id="f-q" value="' + esc(F.q) + '" placeholder="Aufgabe, Hebel, Verantwortlich"></label>' +
+    '<label class="f">Säule<select id="f-p"><option value="all">Alle Säulen</option>' + Object.entries(PILLARS).map(([k, p]) => '<option value="' + k + '"' + (F.p === k ? ' selected' : '') + '>' + esc(p.n) + '</option>').join('') + '</select></label>' +
+    '<label class="f">Status<select id="f-st">' + [['open','Nicht erledigt'],['all','Alle'],['late','Überfällig'],['supply','◆ Mengenrelevant']].concat(Object.entries(STATUS)).map(([k, l]) => '<option value="' + k + '"' + (F.st === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '<label class="f">Verantwortlich<select id="f-who"><option value="">Alle</option>' + [...new Set(S.plan.tasks.flatMap(t => whoNames(t.who)))].sort().map(n => '<option' + (F.who === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label></div>';
+}
+function filtered(){
+  const F = S.f, t0 = today(), q = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.plan.tasks.filter(t => (F.p === 'all' || t.p === F.p) && (!F.who || whoNames(t.who).includes(F.who)) &&
+    (F.st === 'all' || (F.st === 'open' ? t.status !== 'erledigt' : F.st === 'late' ? taskLate(t, t0) : F.st === 'supply' ? t.supply : t.status === F.st)) &&
+    q.every(w => (t.title + ' ' + t.lever + ' ' + t.goal + ' ' + t.who + ' ' + t.kpi).toLowerCase().includes(w)))
+    .sort((a, b) => (a.start || a.due || '9') < (b.start || b.due || '9') ? -1 : 1);
+}
+function vList(){
+  const t0 = today(), L = filtered();
+  return '<div class="card"><div class="head"><div><h2>Aufgaben</h2><span class="small">' + L.length + ' von ' + S.plan.tasks.length + '</span></div><div class="row noprint">' + (S.canEdit ? '<button class="btn pri" id="new">+ Aufgabe</button>' : '') + '<button class="btn" id="xls-out">Excel-Export</button></div></div>' + filterBar() +
+    '<div class="scroll"><table class="stack"><thead><tr><th>Aufgabe</th><th>Säule</th><th>Verantwortlich</th><th>Start</th><th>Fällig</th><th>Status</th><th class="num">%</th><th>Nächster Termin</th></tr></thead><tbody>' +
+    (L.map(t => { const n = events(t).find(e => !e.done); return '<tr class="click" data-open="' + esc(t.id) + '"><td data-l="Aufgabe"><b>' + esc(t.title) + '</b>' + supPill(t) + (t.goal ? '<br><span class="small">' + esc(t.goal) + '</span>' : '') + '</td><td data-l="Säule" class="small">' + esc(PILLARS[t.p].n) + '</td><td data-l="Verantwortlich">' + esc(t.who) + '</td><td data-l="Start" style="white-space:nowrap">' + fmt(t.start) + '</td><td data-l="Fällig" style="white-space:nowrap" class="' + (t.due && t.due < t0 && t.status !== 'erledigt' ? 'late' : '') + '">' + fmt(t.due) + '</td><td data-l="Status">' + stPill(t.status) + '</td><td data-l="%" class="num">' + (t.status === 'erledigt' ? 100 : t.prog) + '</td><td data-l="Nächster Termin" class="small' + (n && isLate(n, t0) ? ' late' : '') + '">' + (n ? fmt(n.date) + ' · ' + esc(n.text) : '–') + '</td></tr>'; }).join('') || '<tr><td colspan="8" class="small">Keine Aufgaben für diesen Filter.</td></tr>') + '</tbody></table></div></div>';
+}
+function vForecast(){
+  const t0 = today(), T = S.plan.tasks.filter(t => t.supply);
+  const past = T.filter(t => t.status !== 'erledigt' && (fcInfo(t.need || t.start) || {}).date < t0);
+  const blocks = nextMeetings(t0, 12).map(d => { const l = T.filter(t => (fcInfo(t.need || t.start) || {}).date === d);
+    return '<div class="agenda"><div class="head" style="margin:0"><div><h3>' + fmtD(d) + ' · ' + esc(fcFor(d, l)) + '</h3><span class="small">' + (l.length ? l.length + ' mengenrelevante Aufgabe(n)' : 'keine strategische Aufgabe – nur laufende Aktionen') + '</span></div>' + (l.length ? '<div class="row noprint"><button class="btn" data-fccopy="' + d + '">Agenda kopieren</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(outlookLink({ text:'Forecast-Meeting – ' + fcFor(d, l), date:d, who:'', body: agendaText(d) }, S.plan.settings.fcInvite)) + '">Outlook</a></div>' : '') + '</div>' +
+      (l.length ? '<table class="stack" style="margin-top:6px"><thead><tr><th>Aufgabe</th><th>Ware benötigt ab</th><th>Bestellung spätestens (' + ltWeeks() + ' Wo.)</th><th>Verantwortlich</th><th>Status</th></tr></thead><tbody>' + l.map(t => { const f = fcInfo(t.need || t.start); return '<tr class="click" data-open="' + esc(t.id) + '"><td data-l="Aufgabe"><b>' + esc(t.title) + '</b></td><td data-l="Benötigt ab">' + fmt(t.need || t.start) + '</td><td data-l="Bestellung bis">' + fmt(f.lt) + '</td><td data-l="Verantwortlich">' + esc(t.who) + '</td><td data-l="Status">' + stPill(t.status) + '</td></tr>'; }).join('') + '</tbody></table>' : '') + '</div>'; }).join('');
+  return '<div class="card"><h2>Forecast-Agenda</h2><p class="small">Jeden 2. Dienstag im Monat werden im Forecast-Meeting die Mengen für das übernächste Monat fixiert. Bei ' + ltWeeks() + ' Wochen Lieferzeit gilt das letzte Forecast-Meeting, das mindestens ' + ltWeeks() + ' Wochen vor dem Bedarfstermin liegt. Aufgaben mit „◆ Mengenrelevant“ erscheinen automatisch beim richtigen Termin.</p>' +
+    (past.length ? '<div class="note bad"><b>Forecast-Termin verpasst (' + past.length + '):</b> ' + past.map(t => '<button class="lbtn" data-open="' + esc(t.id) + '">' + esc(t.title) + '</button>').join(' · ') + '<br><span class="small">Mengen nur noch aus Lagerbestand bzw. mit Sonderfreigabe Supply Chain – oder Bedarfstermin verschieben.</span></div>' : '') + blocks + '</div>';
+}
+function agendaText(d){
+  const l = S.plan.tasks.filter(t => t.supply && (fcInfo(t.need || t.start) || {}).date === d);
+  return 'Forecast-Meeting ' + fmtD(d) + ' – ' + fcFor(d, l) + '\n\n' + l.map(t => '• ' + t.title + ' – Ware ab ' + fmt(t.need || t.start) + ' – ' + (t.who || '–') + (t.goal ? ' – ' + t.goal : '')).join('\n');
+}
+
+/* ---------------- Aufgabe bearbeiten ---------------- */
+function openTask(id, isNew){
+  const t = isNew ? normTask({ p: S.f.p !== 'all' ? S.f.p : 'PX', start: today(), status:'offen' }) : S.plan.tasks.find(x => x.id === id);
+  if (!t) return; S.sel = { t: clone(t), isNew }; drawTask();
+}
+function drawTask(){
+  const E = S.sel, t = E.t, ro = !S.canEdit, dis = ro ? ' disabled' : '', t0 = today();
+  const f = t.supply ? fcInfo(t.need || t.start) : null;
+  const fcBox = f ? '<div class="note' + (f.date < t0 && t.status !== 'erledigt' ? ' bad' : '') + '"><b>◆ Forecast-Regel</b><br>Ware benötigt ab <b>' + fmtD(t.need || t.start) + '</b> → ' + ltWeeks() + ' Wochen Lieferzeit: Bestellung spätestens ' + fmtD(f.lt) + '.<br>Maßgebliches Forecast-Meeting: <b>' + fmtD(f.date) + '</b> – dort müssen die Mengen fix sein.' +
+    (f.date < t0 && t.status !== 'erledigt' ? '<br><span class="warn">Dieses Forecast-Meeting ist vorbei – Mengen nur aus Lagerbestand oder mit Sonderfreigabe Supply Chain. Alternativ den Bedarfstermin verschieben (frühester mit Forecast: ' + fmtD(earliestNeed(t0)) + ').</span>' : '') +
+    (S.canEdit ? '<br><button class="lbtn" id="t-fcms">Vorbereitung als Meilensteine einsetzen (Mengenplanung 7 Tage, Mengen an Supply Chain 1 Tag vor dem Forecast-Meeting)</button>' : '') + '</div>' : '';
+  const ms = t.ms.map((m, i) => '<tr data-mi="' + i + '"><td><input type="checkbox" data-mf="done"' + (m.done ? ' checked' : '') + dis + ' aria-label="Erledigt"></td><td><input type="text" data-mf="text" value="' + esc(m.text) + '"' + (t.ext ? ' disabled' : dis) + ' aria-label="Meilenstein"></td><td><input type="date" data-mf="date" value="' + esc(m.date) + '"' + (t.ext ? ' disabled' : dis) + ' aria-label="Datum"></td><td><input type="text" data-mf="who" value="' + esc(m.who) + '"' + dis + ' placeholder="' + esc(t.who) + '" aria-label="Verantwortlich"></td><td style="white-space:nowrap">' + (m.date ? '<a target="_blank" rel="noopener" href="' + esc(outlookLink({ text:m.text + ' – ' + t.title, date:m.date, who:m.who || t.who, body:taskBody(t) })) + '">Outlook</a>' : '') + (m.done && !E.isNew && S.canEdit ? ' <button class="lbtn" data-mmsend="' + esc(t.id + '|' + m.id) + '" title="Meilenstein-Mail an das Projektteam">' + (m.mailedAt ? '✉✓' : '✉') + '</button>' : '') + (S.canEdit && !t.ext ? ' <button class="lbtn del" data-mdel aria-label="Löschen">×</button>' : '') + '</td></tr>').join('');
+  const html = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="t-h"><div class="head"><div><h2 id="t-h">' + (E.isNew ? 'Neue Aufgabe' : esc(t.title)) + '</h2><span class="small">' + esc(PILLARS[t.p].n) + (t.src ? ' · Quelle: ' + esc(t.src) : '') + '</span></div><div class="row">' + (S.canEdit ? '<button class="btn pri" id="t-ok">Übernehmen</button>' : '') + '<button class="btn" id="t-x">' + (S.canEdit ? 'Abbrechen' : 'Schließen') + '</button></div></div>' +
+    (t.ext ? '<div class="note"><b>Aus dem Aktionskalender</b> – Titel, Zeitraum und Checkliste kommen automatisch von dort. Häkchen hier gehen beim Speichern zurück in die Checkliste der Aktion.' + (t.ext.url ? ' <a href="' + esc(t.ext.url) + '" target="_blank" rel="noopener">Im Aktionskalender öffnen ›</a>' : '') + '</div>' : '') +
+    '<div class="grid"><label class="f full">Aufgabe<input type="text" id="t-title" value="' + esc(t.title) + '"' + (t.ext ? ' disabled' : dis) + '></label>' +
+    '<label class="f">Säule<select id="t-p"' + dis + '>' + Object.entries(PILLARS).map(([k, p]) => '<option value="' + k + '"' + (t.p === k ? ' selected' : '') + '>' + esc(p.n) + '</option>').join('') + '</select></label>' +
+    '<label class="f">Verantwortlich (mehrere mit /)<input type="text" id="t-who" value="' + esc(t.who) + '"' + dis + ' list="dl-people"></label>' +
+    '<label class="f full">Projektteam – bekommt die Meilenstein-Mails (Namen oder E-Mails, mit /)<input type="text" id="t-team" value="' + esc(t.team) + '"' + dis + ' placeholder="z. B. Supply Chain / Marketing / max.muster@beko.com"></label>' +
+    '<label class="f">Status<select id="t-status"' + dis + '>' + Object.entries(STATUS).map(([k, l]) => '<option value="' + k + '"' + (t.status === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '<label class="f">Fortschritt (%)<input type="number" id="t-prog" min="0" max="100" step="5" value="' + t.prog + '"' + dis + '></label>' +
+    '<label class="f">Start<input type="date" id="t-start" value="' + esc(t.start) + '"' + (t.plan.length || t.ext ? ' disabled title="' + (t.ext ? 'aus dem Aktionskalender' : 'aus dem Projektplan') + '"' : dis) + '></label><label class="f">Fällig<input type="date" id="t-due" value="' + esc(t.due) + '"' + (t.plan.length || t.ext ? ' disabled title="' + (t.ext ? 'aus dem Aktionskalender' : 'aus dem Projektplan') + '"' : dis) + '></label>' +
+    '<label class="f">Priorität<select id="t-prio"' + dis + '>' + Object.entries(PRIO).map(([k, l]) => '<option value="' + k + '"' + (t.prio === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '<label class="f">KPI / Messgröße<input type="text" id="t-kpi" value="' + esc(t.kpi) + '"' + dis + '></label>' +
+    '<label class="f full">Hebel / Beschreibung<textarea id="t-lever"' + dis + '>' + esc(t.lever) + '</textarea></label>' +
+    '<label class="f full">Ausgangslage → Ziel<input type="text" id="t-goal" value="' + esc(t.goal) + '"' + dis + '></label>' +
+    '<label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="t-supply"' + (t.supply ? ' checked' : '') + dis + ' style="width:20px;height:20px"> ◆ Mengenrelevant (Ware / Supply)</label>' +
+    (t.supply ? '<label class="f">Ware benötigt ab (leer = Start)<input type="date" id="t-need" value="' + esc(t.need) + '"' + dis + '></label>' : '') + '</div>' + fcBox +
+    '<h3 style="margin-top:14px">Meilensteine</h3><div class="scroll"><table><thead><tr><th>✓</th><th>Meilenstein</th><th>Datum</th><th>Verantwortlich</th><th></th></tr></thead><tbody>' + (ms || '<tr><td colspan="5" class="small">Noch keine Meilensteine</td></tr>') + '</tbody></table></div>' +
+    (S.canEdit ? '<p><button class="btn" id="t-madd">+ Meilenstein</button></p>' : '') +
+    '<div class="note"><b>Projektplan</b> · ' + (t.plan.length ? t.plan.length + ' Zeilen, ' + fmt(planSum(t).start) + ' – ' + fmt(planSum(t).end) + ', ' + planSum(t).prog + ' % – Start, Fällig und Fortschritt kommen aus dem Plan' : 'noch keiner') + ' <button class="lbtn" id="t-plan">' + (t.plan.length ? 'Projektplan öffnen' : (S.canEdit ? 'Projektplan anlegen / hochladen' : '')) + '</button></div>' +
+    (t.log && t.log.length ? '<details style="margin:8px 0"><summary class="small">Versendete Meilenstein-Mails (' + t.log.length + ')</summary><table><tbody>' + t.log.slice().reverse().map(l => '<tr><td class="small" style="white-space:nowrap">' + esc(new Date(l.at).toLocaleString('de-AT')) + '</td><td class="small">' + esc(l.ms) + ' → ' + esc(l.to || '–') + ' · ' + esc({ flow:'Power Automate', outlook:'Outlook', mailto:'E-Mail-Programm' }[l.how] || l.how) + '</td></tr>').join('') + '</tbody></table></details>' : '') +
+    '<label class="f">Notizen<textarea id="t-notes"' + dis + '>' + esc(t.notes) + '</textarea></label>' +
+    '<div class="row" style="margin-top:12px;justify-content:space-between"><div class="row">' + (t.due ? '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(outlookLink({ text:'Fällig: ' + t.title, date:t.due, who:t.who, body:taskBody(t) })) + '">Fälligkeit in Outlook</a>' : '') + '<button class="btn" id="t-ics">Termine (.ics)</button></div>' + (S.canEdit && !E.isNew && !t.ext ? '<div class="row"><button class="btn" id="t-dup">Duplizieren</button><button class="btn del" id="t-del">Löschen</button></div>' : '') + '</div>' +
+    '<datalist id="dl-people">' + Object.keys(S.plan.people).map(n => '<option value="' + esc(n) + '">').join('') + '</datalist></div>';
+  let o = $('ov'); if (!o){ o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; document.body.appendChild(o); }
+  o.innerHTML = html; const ti = $('t-title'); if (ti && E.isNew) ti.focus();
+}
+function earliestNeed(t0){ let d = t0; for (let i = 0; i < 200; i++){ const f = fcInfo(d); if (f && f.date >= t0) return d; d = addDays(d, 1); } return d; }
+function readTask(){ const t = S.sel.t, v = id => ($(id) || {}).value;
+  if (!$('t-title')) return t;
+  t.title = v('t-title').trim(); t.p = v('t-p'); t.who = v('t-who').trim(); t.status = v('t-status'); t.prog = Math.max(0, Math.min(100, parseInt(v('t-prog'), 10) || 0));
+  if ($('t-team')) t.team = v('t-team');
+  t.start = v('t-start') || ''; t.due = v('t-due') || ''; t.prio = v('t-prio'); t.kpi = v('t-kpi'); t.lever = v('t-lever'); t.goal = v('t-goal'); t.notes = v('t-notes'); t.supply = $('t-supply').checked; if ($('t-need')) t.need = v('t-need') || '';
+  document.querySelectorAll('#ov tr[data-mi]').forEach(r => { const m = t.ms[+r.dataset.mi]; if (!m) return; r.querySelectorAll('[data-mf]').forEach(i => { const k = i.dataset.mf; m[k] = k === 'done' ? i.checked : i.value; }); });
+  return t; }
+function commitTask(){
+  const t = normTask(readTask()); if (!t.title){ toast('Bitte einen Titel eingeben'); return; }
+  if (t.start && t.due && t.due < t.start){ toast('„Fällig“ liegt vor dem Start'); return; }
+  if (t.status === 'erledigt') t.prog = 100;
+  t.upd = new Date().toISOString(); syncFromPlan(t);
+  const i = S.plan.tasks.findIndex(x => x.id === t.id), old = i >= 0 ? S.plan.tasks[i] : null; if (i < 0) S.plan.tasks.push(t); else S.plan.tasks[i] = t;
+  const reached = t.ms.filter(m => m.done && !m.mailedAt && !(old && old.ms.some(o => o.id === m.id && o.done)));
+  closeTask(); markDirty(); render(); toast('„' + t.title + '“ übernommen');
+  reached.forEach(m => mmQueue(t, msObj(t, m.id)));
+  const f = t.supply ? fcInfo(t.need || t.start) : null; if (f && f.date < today() && t.status !== 'erledigt') toast('Achtung: Forecast-Meeting ' + fmt(f.date) + ' ist vorbei – Mengen nur aus Lagerbestand', 8000);
+}
+function closeTask(){ S.sel = null; const o = $('ov'); if (o) o.remove(); }
+const taskBody = t => 'Strategic Task: ' + t.title + '\nSäule: ' + PILLARS[t.p].n + (t.goal ? '\nZiel: ' + t.goal : '') + (t.kpi ? '\nKPI: ' + t.kpi : '') + '\nZeitraum: ' + fmt(t.start) + ' – ' + fmt(t.due) + '\nVerantwortlich: ' + (t.who || '–') + (t.supply && fcInfo(t.need || t.start) ? '\nForecast-Meeting (Mengen fix): ' + fmtD(fcInfo(t.need || t.start).date) + ' · ' + ltWeeks() + ' Wochen Lieferzeit' : '');
+
+/* ---------------- Outlook ---------------- */
+function outlookLink(e, extra){
+  const to = whoMails(e.who).concat(String(extra || '').split(/[;,\s]+/).filter(m => /@/.test(m)));
+  const q = new URLSearchParams({ path:'/calendar/action/compose', rru:'addevent', subject:e.text, startdt:e.date, enddt:addDays(e.date, 1), allday:'true', body:e.body || '' }); if (to.length) q.set('to', to.join(';'));
+  return 'https://outlook.office.com/calendar/0/deeplink/compose?' + q.toString();
+}
+function icsFor(list){
+  const st = s => s.replace(/-/g, ''), clean = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+  const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Beko Austria//Strategic Tasks//DE\r\nCALSCALE:GREGORIAN\r\n' + list.map(x => 'BEGIN:VEVENT\r\nUID:' + x.uid + '@strategic-tasks.bekoaustria\r\nDTSTAMP:' + now + '\r\nDTSTART;VALUE=DATE:' + st(x.date) + '\r\nDTEND;VALUE=DATE:' + st(addDays(x.date, 1)) + '\r\nSUMMARY:' + clean(x.text) + '\r\nDESCRIPTION:' + clean(x.body || '') + '\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n').join('') + 'END:VCALENDAR\r\n';
+}
+function icsDownload(tasks, name){ const list = tasks.flatMap(t => events(t).filter(e => !e.done).map(e => Object.assign({}, e, { body: taskBody(t) + (e.who ? '\nVerantwortlich Termin: ' + e.who : '') }))); if (!list.length){ toast('Keine offenen Termine'); return; } saveFile(name, new Blob([icsFor(list)], { type:'text/calendar' })); }
+/* Power Automate: gleiche Struktur wie im Aktionskalender (source = strategic-tasks) */
+function calPrepare(plan){
+  const url = plan.settings.flowUrl; if (!url) return [];
+  const prev = plan.calSync || {}, next = {}, out = [];
+  plan.tasks.forEach(t => events(t).forEach(e => { const to = whoMails(e.who); if (!to.length){ if (prev[e.uid]) next[e.uid] = prev[e.uid]; return; }
+    const sig = [e.date, to.join(';'), e.text].join('|'); if (e.done){ if (prev[e.uid]){ out.push({ uid:e.uid, action:'cancel' }); } return; }
+    next[e.uid] = sig; if (prev[e.uid] !== sig) out.push({ uid:e.uid, action:'upsert', subject:e.text, start:e.date + 'T00:00:00', end:addDays(e.date, 1) + 'T00:00:00', allDay:true, timeZone:'W. Europe Standard Time', attendees:to.join(';'), body: esc(taskBody(t)).replace(/\n/g, '<br>'), aktion:t.title, schritt:e.text, faellig:e.date, verantwortlich:e.who }); }));
+  Object.keys(prev).filter(u => !(u in next) && !out.some(x => x.uid === u)).forEach(u => out.push({ uid:u, action:'cancel' }));
+  plan.calSync = next; return out;
+}
+async function calPush(ev){
+  const url = S.plan.settings.flowUrl; if (!url || !/^https:\/\//.test(url)) return;
+  for (let i = 0; i < ev.length; i += 50){ try { await fetch(url, { method:'POST', mode:'no-cors', headers:{ 'content-type':'text/plain' }, body: JSON.stringify({ source:'strategic-tasks', version:1, sentAt:new Date().toISOString(), events:ev.slice(i, i + 50) }) }); } catch(e){ toast('Outlook-Termine konnten nicht übertragen werden – Flow-Adresse prüfen', 7000); return; } }
+  toast(ev.length + ' Outlook-Termin(e) an Power Automate übergeben');
+}
+
+/* ---------------- Excel: Upload, Vorlage, Export ---------------- */
+const COLS = { id:/^(id|task.?id|nr\.?)$/i, p:/^(säule|saeule|pillar|bereich)/i, title:/^(aufgabe|task|titel|title|strategic.?task|maßnahme|massnahme)$/i, lever:/^(hebel|beschreibung|description|lever|inhalt)/i, goal:/^(ziel|target|ausgangslage)/i, kpi:/^(kpi|messgr)/i,
+  who:/^(verantwortlich|owner|responsible|zuständig)/i, mail:/^(e.?mail|mail)/i, start:/^(start|beginn|von)\b/i, due:/^(fällig|faellig|ende|due|deadline|bis|end)\b/i, status:/^status/i, prog:/^(fortschritt|progress|%)/i, prio:/^(prio)/i,
+  supply:/^(mengenrelevant|supply|ware|◆)/i, need:/^(ware benötigt|bedarf|need|benötigt ab|liefertermin)/i, ms:/^(meilenstein|milestone)/i, notes:/^(notiz|bemerkung|notes|kommentar)/i };
+function xDate(v){
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return iso(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  if (typeof v === 'number' && v > 20000 && v < 80000){ return addDays('1899-12-30', Math.round(v)); }
+  const s = String(v).trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d\d)-(\d\d)/))) return iso(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/))) return iso(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  if ((m = s.match(/^Q([1-4])\s*(\d{4})$/i))) return iso(+m[2], +m[1] * 3, [0, 31, 30, 30, 31][+m[1]]);
+  return '';
+}
+function xPillar(v){ const s = String(v || '').toLowerCase(); if (!s) return 'PX'; const n = s.match(/^\s*(\d)/); if (n && PILLARS['P' + n[1]]) return 'P' + n[1];
+  if (/mix|marge|marke/.test(s)) return 'P1'; if (/einbau|küche/.test(s)) return 'P2'; if (/hq|enabler|it\b|supply/.test(s)) return 'P3'; if (/kanal|partner|promo|service/.test(s)) return 'P4'; if (/digital|ki\b|app/.test(s)) return 'P5'; if (/neuheit|messe|launch/.test(s)) return 'P6'; return 'PX'; }
+function xStatus(v){ const s = String(v || '').toLowerCase(); if (/erledigt|done|abgeschlossen|fertig|100/.test(s)) return 'erledigt'; if (/arbeit|progress|laufend|läuft/.test(s)) return 'arbeit'; if (/block/.test(s)) return 'blockiert'; if (/versch|postpon|on hold/.test(s)) return 'verschoben'; return 'offen'; }
+async function readRows(file){
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'XLSX');
+  const wb = XLSX.read(await file.arrayBuffer(), { type:'array', cellDates:true });
+  for (const sn of wb.SheetNames){ const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, raw:true, defval:'' }); if (rows.some(r => r.some(v => v !== ''))) return { rows, sheet:sn }; }
+  return { rows:[], sheet:'' };
+}
+async function importFile(file){
+  let R; try { R = await readRows(file); } catch(e){ toast('Datei konnte nicht gelesen werden (Excel-Bibliothek nicht geladen?)', 7000); return; }
+  const rows = R.rows, hi = rows.findIndex(r => (r || []).some(v => COLS.title.test(String(v).trim())));
+  if (hi < 0){ toast('Spalte „Aufgabe“ (oder „Task“) nicht gefunden – bitte die Vorlage verwenden', 8000); return; }
+  const H = rows[hi].map(v => String(v ?? '').replace(/\s+/g, ' ').trim()), col = {};
+  H.forEach((h, i) => { if (!h) return; const k = Object.keys(COLS).find(k => col[k] == null && COLS[k].test(h)); if (k) col[k] = i; });
+  const tx = (r, k) => col[k] == null ? '' : String(r[col[k]] ?? '').trim();
+  const list = []; let last = null;
+  rows.slice(hi + 1).forEach((r, n) => { if (!r || !r.some(v => v !== '')) return;
+    const title = tx(r, 'title'), msTxt = tx(r, 'ms');
+    if (!title && msTxt && last){ last.ms.push({ id:'m' + rid(), text:msTxt, date:xDate(r[col.due] ?? r[col.start]), who:tx(r, 'who'), done:/erledigt|done|x/i.test(tx(r, 'status')) }); return; }
+    if (!title) return;
+    const who = tx(r, 'who'), mail = tx(r, 'mail');
+    const t = normTask({ id: tx(r, 'id') || '', p: xPillar(tx(r, 'p')), title, lever:tx(r, 'lever'), goal:tx(r, 'goal'), kpi:tx(r, 'kpi'), who, start:xDate(r[col.start]), due:xDate(r[col.due]), status:xStatus(tx(r, 'status')),
+      prog: parseInt(String(tx(r, 'prog')).replace('%', ''), 10) || (typeof r[col.prog] === 'number' && r[col.prog] <= 1 ? Math.round(r[col.prog] * 100) : 0), prio: /hoch|high|^a$/i.test(tx(r, 'prio')) ? 'hoch' : /niedrig|low|^c$/i.test(tx(r, 'prio')) ? 'niedrig' : 'mittel',
+      supply: /^(x|ja|yes|j|1|true|◆)/i.test(tx(r, 'supply')), need:xDate(r[col.need]), notes:tx(r, 'notes'), src: file.name + ' · Zeile ' + (hi + n + 2) });
+    if (!tx(r, 'id')) delete t.id;
+    if (msTxt) msTxt.split(/\s*[\n;]\s*/).filter(Boolean).forEach(s => { const m = s.match(/^(.*?)[:\s–-]+(\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d\d-\d\d)\s*$/); t.ms.push({ id:'m' + rid(), text: m ? m[1].trim() : s, date: m ? xDate(m[2]) : '', who:'', done:false }); });
+    t._mail = mail; list.push(t); last = t; });
+  const key = t => (t.p + '|' + t.title).toLowerCase().replace(/\s+/g, ' ');
+  list.forEach(t => { const ex = S.plan ? S.plan.tasks.find(x => (t.id && x.id === t.id) || key(x) === key(t)) : null; t._ex = ex ? ex.id : null; t._on = true; if (!t.id) t.id = ex ? ex.id : 't' + rid(); });
+  S.imp = { name:file.name, sheet:R.sheet, list, cols:Object.keys(col).map(k => H[col[k]] + ' → ' + k), mode:'merge' };
+  S.view = 'upload'; render();
+}
+function applyImport(){
+  const I = S.imp; if (!I) return; if (!S.plan) S.plan = normPlan({});
+  const sel = I.list.filter(t => t._on); let nNew = 0, nUpd = 0;
+  if (I.mode === 'replace') S.plan.tasks = [];
+  sel.forEach(t => { const m = t._mail; if (m && t.who){ whoNames(t.who).forEach(n => { if (!/@/.test(n) && !S.plan.people[n]) S.plan.people[n] = m; }); }
+    whoNames(t.who).forEach(n => { if (!/@/.test(n) && !(n in S.plan.people)) S.plan.people[n] = ''; });
+    const c = normTask(t); const i = S.plan.tasks.findIndex(x => x.id === c.id);
+    if (i >= 0){ const old = S.plan.tasks[i]; const ms = clone(old.ms); c.ms.forEach(m => { const o = ms.find(x => x.text.toLowerCase() === m.text.toLowerCase()); if (o){ o.date = m.date || o.date; o.who = m.who || o.who; o.done = o.done || m.done; } else ms.push(m); }); c.ms = ms.sort((x, y) => (x.date || '9') < (y.date || '9') ? -1 : 1); c.notes = c.notes || old.notes; S.plan.tasks[i] = c; nUpd++; }
+    else { S.plan.tasks.push(c); nNew++; } });
+  S.imp = null; markDirty(); S.view = 'zeitplan'; render(); toast(nNew + ' neu, ' + nUpd + ' aktualisiert', 6000);
+}
+async function xlsExport(template){
+  try { await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'XLSX'); } catch(e){ toast('Excel-Bibliothek nicht verfügbar'); return; }
+  const H = ['ID','Säule','Aufgabe','Hebel / Beschreibung','Ausgangslage → Ziel','KPI','Verantwortlich','E-Mail','Start','Fällig','Status','Fortschritt %','Priorität','Mengenrelevant','Ware benötigt ab','Forecast-Meeting (Mengen fix)','Meilensteine','Notizen'];
+  const T = template ? [normTask({ p:'P2', title:'Beispiel: Launch Matt-Serie', lever:'Neue Einbaugeräte', goal:'Kochfelder +43 %', kpi:'Stückanteil', who:'Sales Austria / Produktmanagement', start:'2027-01-04', due:'2027-03-31', status:'offen', prio:'hoch', supply:true, need:'2027-03-01', ms:[{ text:'SKU-Commitment', date:'2026-12-15' },{ text:'Launch-Paket', date:'2027-02-26' }] })] : S.plan.tasks;
+  const D = (s) => isIso(s) ? new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10))) : '';
+  const rows = T.map(t => { const f = t.supply ? fcInfo(t.need || t.start) : null; return [template ? '' : t.id, PILLARS[t.p].n, t.title, t.lever, t.goal, t.kpi, t.who, whoMails(t.who).join('; '), D(t.start), D(t.due), STATUS[t.status], t.prog, PRIO[t.prio], t.supply ? 'x' : '', D(t.need), f ? D(f.date) : '', t.ms.map(m => m.text + (m.date ? ': ' + fmt(m.date) : '')).join('\n'), t.notes]; });
+  const ws = XLSX.utils.aoa_to_sheet([H].concat(rows), { cellDates:true, dateNF:'dd\\.mm\\.yyyy' });
+  ws['!cols'] = [8,30,44,40,34,24,28,30,12,12,12,10,10,12,14,16,46,30].map(w => ({ wch:w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Strategic Tasks');
+  const info = XLSX.utils.aoa_to_sheet([['Hinweise'],['Säule: 1–6 oder Name (z. B. „2 Einbau-Wachstum“)'],['Datum: TT.MM.JJJJ oder Excel-Datum'],['Mengenrelevant: x → Forecast-Regel (8 Wochen Lieferzeit, Forecast-Meeting 2. Dienstag, Mengen für das übernächste Monat)'],['Meilensteine: eine Zeile je Meilenstein „Text: TT.MM.JJJJ“ (Zeilenumbruch oder ;)'],['Erneuter Upload: gleiche ID oder gleiche Säule + Aufgabe aktualisiert die Aufgabe, erledigte Meilensteine bleiben erledigt']]);
+  XLSX.utils.book_append_sheet(wb, info, 'Hinweise');
+  const out = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+  saveFile(template ? 'Strategic_Tasks_Vorlage.xlsx' : 'Strategic_Tasks_' + today() + '.xlsx', new Blob([out], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+function vUpload(){
+  const I = S.imp;
+  const pre = I ? '<div class="card"><div class="head"><div><h2>Vorschau · ' + esc(I.name) + '</h2><span class="small">Blatt „' + esc(I.sheet) + '“ · erkannte Spalten: ' + esc(I.cols.join(', ')) + '</span></div><div class="row"><button class="btn pri" id="imp-go">' + I.list.filter(t => t._on).length + ' übernehmen</button><button class="btn" id="imp-x">Abbrechen</button></div></div>' +
+    '<div class="row" style="margin-bottom:8px"><label class="chip' + (I.mode === 'merge' ? ' on' : '') + '"><input type="radio" name="imp-mode" value="merge"' + (I.mode === 'merge' ? ' checked' : '') + ' hidden>Ergänzen und aktualisieren</label><label class="chip' + (I.mode === 'replace' ? ' on' : '') + '"><input type="radio" name="imp-mode" value="replace"' + (I.mode === 'replace' ? ' checked' : '') + ' hidden>Plan ersetzen</label></div>' +
+    '<div class="scroll"><table class="stack"><thead><tr><th>✓</th><th>Aufgabe</th><th>Säule</th><th>Verantwortlich</th><th>Start</th><th>Fällig</th><th>◆</th><th>Meilensteine</th><th></th></tr></thead><tbody>' + I.list.map((t, i) => { const f = t.supply ? fcInfo(t.need || t.start) : null; return '<tr><td><input type="checkbox" data-imp="' + i + '"' + (t._on ? ' checked' : '') + ' aria-label="übernehmen"></td><td data-l="Aufgabe"><b>' + esc(t.title) + '</b></td><td data-l="Säule" class="small">' + esc(PILLARS[t.p].n) + '</td><td data-l="Verantwortlich">' + esc(t.who) + '</td><td data-l="Start">' + fmt(t.start) + '</td><td data-l="Fällig">' + fmt(t.due) + '</td><td data-l="◆" class="small' + (f && f.date < today() ? ' late' : '') + '">' + (f ? 'FC ' + fmt(f.date) : '') + '</td><td data-l="Meilensteine" class="small">' + t.ms.length + '</td><td><span class="pill ' + (t._ex ? 'st-arbeit">aktualisiert' : 'st-offen">neu') + '</span></td></tr>'; }).join('') + '</tbody></table></div></div>' : '';
+  return pre + '<div class="card"><h2>Excel hochladen</h2><p class="small">Liste mit Strategic Tasks hochladen – eine Zeile je Aufgabe. Erkannt werden u. a. die Spalten Aufgabe, Säule, Hebel, Ziel, KPI, Verantwortlich, E-Mail, Start, Fällig, Status, Fortschritt, Priorität, Mengenrelevant, Ware benötigt ab, Meilensteine. Zeilen ohne Aufgabe, aber mit Meilenstein, hängen am vorherigen Task. Erneutes Hochladen aktualisiert bestehende Aufgaben.</p>' +
+    '<div class="drop" id="drop"><p><b>Excel- oder CSV-Datei hierher ziehen</b></p><label class="btn pri">Datei wählen<input type="file" id="xls-in" accept=".xlsx,.xls,.xlsm,.csv,.ods" hidden></label></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" id="xls-tpl">Vorlage herunterladen</button><button class="btn" id="xls-out">Aktuellen Plan als Excel</button>' + (S.plan && S.plan.tasks.length ? '' : '<button class="btn" id="seed">CP-2027-Vorschlag laden</button>') + '</div></div>';
+}
+function bindDrop(){ const d = $('drop'); if (!d) return;
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('on'); }); d.addEventListener('dragleave', () => d.classList.remove('on'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) importFile(f); }); }
+
+/* ---------------- Team & Einstellungen ---------------- */
+function vTeam(){
+  const P = S.plan.people, st = S.plan.settings, names = Object.keys(P).sort((a, b) => a.localeCompare(b, 'de'));
+  const used = new Set(S.plan.tasks.flatMap(t => whoNames(t.who).concat(t.ms.flatMap(m => whoNames(m.who)))));
+  return '<div class="card"><h2>Team & E-Mails</h2><p class="small">Namen aus der Spalte „Verantwortlich“ werden hier E-Mail-Adressen zugeordnet (mehrere mit ;). Daraus entstehen die Teilnehmer der Outlook-Termine. Abteilungen wie „Supply Chain“ können mehrere Adressen haben.</p>' +
+    '<div class="scroll"><table class="stack"><thead><tr><th>Name / Abteilung</th><th>E-Mail</th><th>Aufgaben</th><th></th></tr></thead><tbody>' + names.map(n => { const hub = (S.plan.settings.hubPeople || []).includes(n); return '<tr><td data-l="Name"><b>' + esc(n) + '</b>' + (hub ? ' <span class="pill ext" title="Wird im Beko Austria Playbook gepflegt">Playbook</span>' : '') + '</td><td data-l="E-Mail"><input type="email" multiple data-pp="' + esc(n) + '" value="' + esc(P[n]) + '" placeholder="name@beko.com"' + (hub ? ' disabled title="zentral im Playbook-Verzeichnis gepflegt"' : '') + '></td><td data-l="Aufgaben" class="small">' + S.plan.tasks.filter(t => whoNames(t.who).includes(n)).length + (used.has(n) ? '' : ' · nicht verwendet') + '</td><td>' + (hub ? '' : '<button class="lbtn" data-ppdel="' + esc(n) + '">entfernen</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="row" style="margin-top:10px"><label class="f" style="flex:1 1 200px">Neuer Name<input type="text" id="pp-n"></label><label class="f" style="flex:1 1 240px">E-Mail<input type="email" id="pp-m"></label><button class="btn" id="pp-add">Hinzufügen</button></div></div>' +
+    '<div class="card"><h2>Einstellungen</h2><div class="grid"><label class="f">Titel<input type="text" id="s-title" value="' + esc(S.plan.title) + '"></label>' +
+    '<label class="f">Lieferzeit (Wochen)<input type="number" id="s-lt" min="1" max="26" value="' + st.ltWeeks + '"></label>' +
+    '<label class="f full">Power-Automate-Flow (HTTP-Trigger-URL) – gleicher Flow wie im Aktionskalender möglich, Feld „source“ = strategic-tasks<input type="url" id="s-flow" value="' + esc(st.flowUrl) + '" placeholder="https://prod-…logic.azure.com/…"></label>' +
+    '<label class="f full">Teilnehmer Forecast-Meeting (für „Outlook“ in der Forecast-Agenda, mit ;)<input type="text" id="s-fcinv" value="' + esc(st.fcInvite) + '" placeholder="supply.chain@beko.com; …"></label></div>' +
+    '<p class="small">Forecast-Regel: Mengen werden im Forecast-Meeting (jeden 2. Dienstag) für das übernächste Monat fixiert; maßgeblich ist das letzte Meeting, das mindestens ' + st.ltWeeks + ' Wochen vor dem Bedarfstermin liegt. Bei jeder Speicherung werden geänderte Termine an den Flow übergeben (Termin anlegen, ändern oder absagen).</p>' +
+    '<div class="row"><button class="btn" id="cal-all">Alle Termine jetzt an Outlook übergeben</button><button class="btn" id="ics-all">Alle Termine (.ics)</button><button class="btn" id="json-out">Datensicherung (JSON)</button>' + (S.mode === 'db' ? '<button class="btn" id="ver">Frühere Stände</button>' : '') + '</div><div id="verlist"></div>' +
+    '</div><div class="card"><h2>Meilenstein-Mails an das Projektteam</h2><p class="small">Wird ein Meilenstein erledigt (Häkchen in der Aufgabe oder 100 % / „Erledigt“ im Projektplan), öffnet sich automatisch eine bearbeitbare E-Mail an das Projektteam: Feld „Projektteam“ der Aufgabe plus alle Verantwortlichen der Aufgabe, ihrer Meilensteine und des Projektplans. Platzhalter: {Meilenstein} {Aufgabe} {Säule} {Plandatum} {Erreicht am} {Fortschritt} {Start} {Ende} {Nächste Schritte} {Verantwortlich} {Ziel} {Absender}</p>' +
+    '<div class="grid"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mm-s-on"' + (mmSet().on ? ' checked' : '') + ' style="width:20px;height:20px"> Bei erreichtem Meilenstein Mail vorschlagen</label>' +
+    '<label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mm-s-auto"' + (mmSet().auto ? ' checked' : '') + ' style="width:20px;height:20px"> Ohne Rückfrage senden (nur mit Power-Automate-Mail)</label>' +
+    '<label class="f full">Power-Automate-Mail (HTTP-Trigger-URL; Flow sendet „Send an email (V2)“ mit to, cc, subject, body)<input type="url" id="mm-s-flow" value="' + esc(st.mailFlowUrl) + '" placeholder="https://prod-…logic.azure.com/…"></label>' +
+    '<label class="f">Cc immer (mit ;)<input type="text" id="mm-s-cc" value="' + esc(mmSet().cc) + '"></label><label class="f">Absender (Grußzeile)<input type="text" id="mm-s-sender" value="' + esc(mmSet().sender) + '"></label>' +
+    '<label class="f full">Betreff-Vorlage<input type="text" id="mm-s-subj" value="' + esc(mmSet().subj) + '"></label><label class="f full">Text-Vorlage<textarea id="mm-s-body" style="min-height:200px">' + esc(mmSet().body) + '</textarea></label></div>' +
+    '<p><button class="btn" id="mm-s-reset">Vorlage zurücksetzen</button></p>' +
+    '<p class="small" style="margin-top:14px">Version ' + APP_VERSION + ' · ' + (S.mode === 'db' ? 'Claude-Artifact (gemeinsamer Speicher)' : S.mode === 'api' ? 'Cloudflare Pages' : 'Vorschau ohne Speicher') + '</p></div>';
+}
+async function showVersions(){
+  const box = $('verlist'); box.innerHTML = '<p class="small">Wird geladen …</p>';
+  try { const snap = await S.db.collection('backup').orderBy('at', 'desc').limit(20).get(); S.ver = snap.docs.map(d => d.data());
+    box.innerHTML = '<table style="margin-top:8px"><tbody>' + S.ver.map((v, i) => '<tr><td>' + esc(new Date(v.at).toLocaleString('de-AT')) + '</td><td class="small">' + ((v.plan && v.plan.tasks) || []).length + ' Aufgaben</td><td><button class="lbtn" data-ver="' + i + '">wiederherstellen</button></td></tr>').join('') + '</tbody></table>'; }
+  catch(e){ box.innerHTML = '<p class="small">Keine früheren Stände verfügbar.</p>'; }
+}
+
+/* ---------------- Projektpläne je Strategic Task (Upload aus Excel / MS Project, frei editierbar) ---------------- */
+S.pp = { tid:'', deep:false, imp:null, shift:7 };
+const clamp100 = v => Math.max(0, Math.min(100, Math.round(+v || 0)));
+function normRows(a){ return (Array.isArray(a) ? a : []).filter(Boolean).map(r => ({ id: String(r.id || 'r' + rid()), lvl: Math.max(0, Math.min(3, parseInt(r.lvl, 10) || 0)), name: String(r.name || ''), start: isIso(r.start) ? r.start : '', end: isIso(r.end) ? r.end : '', who: String(r.who || ''), prog: clamp100(r.prog), st: STATUS[r.st] ? r.st : 'offen', ms: !!r.ms, dep: String(r.dep || ''), note: String(r.note || ''), mailedAt: r.mailedAt || null })); }
+/* Phasen (Zeilen mit Unterzeilen) rechnen Start, Ende und Fortschritt aus ihren Arbeitspaketen */
+function rollup(rows){
+  const out = rows.map(() => ({ parent:false }));
+  const dur = r => r.ms ? 1 : (r.start && r.end ? Math.max(1, diffDays(r.start, r.end) + 1) : 1);
+  rows.forEach((r, i) => {
+    let j = i + 1; const kids = []; while (j < rows.length && rows[j].lvl > r.lvl){ kids.push(j); j++; }
+    if (!kids.length){ out[i] = { parent:false, start: r.start || r.end, end: r.ms ? (r.start || r.end) : (r.end || r.start), prog: r.st === 'erledigt' ? 100 : r.prog }; return; }
+    const leaves = kids.filter(k => !(k + 1 < rows.length && rows[k + 1].lvl > rows[k].lvl)).map(k => rows[k]);
+    const ss = leaves.map(x => x.start || x.end).filter(Boolean).sort(), ee = leaves.map(x => x.ms ? (x.start || x.end) : (x.end || x.start)).filter(Boolean).sort();
+    const w = leaves.reduce((s, x) => s + dur(x), 0) || 1;
+    out[i] = { parent:true, start: ss[0] || '', end: ee[ee.length - 1] || '', prog: Math.round(leaves.reduce((s, x) => s + dur(x) * (x.st === 'erledigt' ? 100 : x.prog), 0) / w) };
+  });
+  return out;
+}
+function planSum(t){ const R = rollup(t.plan), leaves = t.plan.map((r, i) => [r, R[i]]).filter(x => !x[1].parent);
+  const ss = leaves.map(x => x[1].start).filter(Boolean).sort(), ee = leaves.map(x => x[1].end).filter(Boolean).sort();
+  const dur = x => x[0].ms ? 1 : (x[1].start && x[1].end ? Math.max(1, diffDays(x[1].start, x[1].end) + 1) : 1), w = leaves.reduce((s, x) => s + dur(x), 0) || 1;
+  return { start: ss[0] || '', end: ee[ee.length - 1] || '', prog: leaves.length ? Math.round(leaves.reduce((s, x) => s + dur(x) * x[1].prog, 0) / w) : 0, n: t.plan.length }; }
+/* Zeitraum und Fortschritt der Aufgabe folgen dem Projektplan */
+function syncFromPlan(t){ if (!t.plan.length) return; const p = planSum(t); if (p.start) t.start = p.start; if (p.end) t.due = p.end; if (t.status !== 'erledigt') t.prog = p.prog; if (p.prog === 100 && t.status !== 'verschoben') t.status = 'erledigt'; else if (p.prog > 0 && t.status === 'offen') t.status = 'arbeit'; }
+const depIdx = (t, s) => String(s || '').split(/[,;\s]+/).filter(Boolean).map(id => t.plan.findIndex(r => r.id === id) + 1).filter(n => n > 0).join(', ');
+function depConflict(t, i, R){ const r = t.plan[i], s = R[i].start; if (!s || !r.dep) return ''; const bad = r.dep.split(/[,;\s]+/).map(id => t.plan.findIndex(x => x.id === id)).filter(j => j >= 0 && R[j].end && R[j].end >= s && !(r.ms && R[j].end === s));
+  return bad.length ? 'Beginnt vor dem Ende von Zeile ' + bad.map(j => j + 1).join(', ') : ''; }
+
+function vPlan(){
+  const T = S.plan.tasks, t = T.find(x => x.id === S.pp.tid);
+  const sel = '<label class="f" style="flex:1 1 320px">Ansicht<select id="pp-sel"><option value="">Gesamtsicht – alle Projektpläne</option>' + Object.entries(PILLARS).map(([k, p]) => { const l = T.filter(x => x.p === k); return l.length ? '<optgroup label="' + esc(p.n) + '">' + l.map(x => '<option value="' + esc(x.id) + '"' + (x.id === S.pp.tid ? ' selected' : '') + '>' + esc(x.title) + (x.plan.length ? ' (' + x.plan.length + ')' : '') + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select></label>';
+  const tools = '<div class="row noprint">' + (S.canEdit ? '<label class="btn pri">Projektplan hochladen<input type="file" id="pp-file" accept=".xlsx,.xls,.xlsm,.csv,.ods" hidden></label><button class="btn" id="pp-tpl">Vorlage</button>' : '') + '<button class="btn" id="pp-xls">Excel-Export</button></div>';
+  return ppImpHTML() + '<div class="card"><div class="head"><div><h2>Projektpläne</h2><span class="small">Zeit- und Projektpläne je Strategic Task – hochladen (Excel, MS-Project-Export, CSV) und danach frei bearbeiten. Phasen rechnen Zeitraum und Fortschritt aus ihren Arbeitspaketen; Start, Fällig und Fortschritt der Aufgabe folgen dem Plan.</span></div>' + tools + '</div><div class="row">' + sel + '</div></div>' +
+    (t ? ppTaskHTML(t) : ppAllHTML());
+}
+function ppScale(a, b){
+  const tot = Math.max(1, diffDays(a, b)), pct = d => Math.max(0, Math.min(100, diffDays(a, d) / tot * 100)).toFixed(3);
+  let hd = '', grid = '';
+  if (tot <= 140){ let d = a; while (dowOf(d) !== 1) d = addDays(d, 1); for (; d < b; d = addDays(d, 7)){ hd += '<span class="g-m" style="left:calc(' + pct(d) + '% + 3px)">KW ' + kw(d) + '</span>'; grid += '<span class="g-grid" style="left:' + pct(d) + '%"></span>'; } }
+  else { for (let d = monthsAdd(a, 1); d < b; d = monthsAdd(d, 1)){ hd += '<span class="g-m" style="left:calc(' + pct(d) + '% + 3px)">' + MONTHS[+d.slice(5,7) - 1].slice(0,3) + (d.slice(5,7) === '01' ? ' ' + d.slice(2,4) : '') + '</span>'; grid += '<span class="g-grid" style="left:' + pct(d) + '%"></span>'; } }
+  return { pct, hd, grid };
+}
+const dowOf = s => new Date(s + 'T12:00:00Z').getUTCDay();
+function kw(s){ const d = new Date(s + 'T12:00:00Z'); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3); const f = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - f) / 864e5 - 3 + ((f.getUTCDay() + 6) % 7)) / 7); }
+function ppBar(r, R, sc, col, t0, warn){
+  if (r.ms || (!R.parent && R.start && R.start === R.end && r.ms)) return R.start ? '<span class="g-dia pm' + ((R.prog < 100 && R.start < t0) ? ' late' : '') + '" style="left:' + sc.pct(R.start) + '%" title="' + esc(fmtD(R.start) + ' · ' + r.name) + '"></span>' : '';
+  if (!R.start || !R.end) return '';
+  const late = R.prog < 100 && R.end < t0;
+  return '<span class="g-b' + (R.parent ? ' ph' : '') + (R.prog >= 100 ? ' done' : '') + (late || warn ? ' late' : '') + '" style="left:' + sc.pct(R.start) + '%;width:' + Math.max(0.5, sc.pct(addDays(R.end, 1)) - sc.pct(R.start)).toFixed(3) + '%;background:' + (R.parent ? 'var(--ink)' : col) + '" title="' + esc(fmt(R.start) + ' – ' + fmt(R.end) + ' · ' + R.prog + ' %' + (warn ? ' · ' + warn : '')) + '"><span class="g-prog" style="width:' + R.prog + '%"></span></span>';
+}
+function ppTaskHTML(t){
+  const R = rollup(t.plan), t0 = today(), ro = !S.canEdit, dis = ro ? ' disabled' : '', col = PILLARS[t.p].c, ps = planSum(t);
+  const rows = t.plan.map((r, i) => { const x = R[i], w = depConflict(t, i, R), par = x.parent;
+    return '<tr data-pi="' + i + '" class="' + (par ? 'pp-par' : '') + (w ? ' pp-warn' : '') + '"><td class="small">' + (i + 1) + '</td>' +
+      '<td><div class="pp-name" style="padding-left:' + (r.lvl * 18) + 'px">' + (S.canEdit ? '<button class="ib" data-pa="out" title="Ebene höher" aria-label="Ebene höher">◂</button><button class="ib" data-pa="in" title="Ebene tiefer" aria-label="Ebene tiefer">▸</button>' : '') + '<button class="ib' + (r.ms ? ' on' : '') + '" data-pa="ms" title="Meilenstein" aria-label="Meilenstein"' + dis + '>◆</button><input type="text" data-pf="name" value="' + esc(r.name) + '"' + dis + ' aria-label="Name" placeholder="' + (r.lvl ? 'Arbeitspaket' : 'Phase / Arbeitspaket') + '"></div>' + (w ? '<span class="small late">⚠ ' + esc(w) + '</span>' : '') + '</td>' +
+      '<td><input type="date" data-pf="start" value="' + esc(par ? x.start : r.start) + '"' + (par ? ' disabled title="aus den Arbeitspaketen"' : dis) + ' aria-label="Start"></td>' +
+      '<td>' + (r.ms ? '<span class="small">Meilenstein</span>' : '<input type="date" data-pf="end" value="' + esc(par ? x.end : r.end) + '"' + (par ? ' disabled' : dis) + ' aria-label="Ende">') + '</td>' +
+      '<td class="num small">' + (x.start && x.end && !r.ms ? diffDays(x.start, x.end) + 1 : '') + '</td>' +
+      '<td><input type="text" data-pf="who" value="' + esc(r.who) + '"' + dis + ' list="dl-people2" aria-label="Verantwortlich" placeholder="' + esc(t.who) + '"></td>' +
+      '<td><input type="number" min="0" max="100" step="10" data-pf="prog" value="' + (par ? x.prog : r.prog) + '"' + (par ? ' disabled' : dis) + ' style="width:70px" aria-label="Fortschritt"></td>' +
+      '<td>' + (par ? '' : '<select data-pf="st"' + dis + ' aria-label="Status">' + Object.entries(STATUS).map(([k, l]) => '<option value="' + k + '"' + (r.st === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>') + '</td>' +
+      '<td><input type="text" data-pf="dep" value="' + esc(depIdx(t, r.dep)) + '"' + dis + ' style="width:70px" aria-label="Vorgänger (Zeilennummern)" placeholder="z. B. 2"></td>' +
+      '<td style="white-space:nowrap">' + (S.canEdit ? '<button class="ib" data-pa="up" aria-label="nach oben">↑</button><button class="ib" data-pa="down" aria-label="nach unten">↓</button><button class="ib" data-pa="add" title="Zeile darunter einfügen" aria-label="Zeile einfügen">+</button><button class="ib del" data-pa="del" aria-label="Löschen">×</button>' + (r.ms ? '<button class="ib" data-mmsend="' + esc(t.id + '|' + r.id) + '" title="Meilenstein-Mail an das Projektteam' + (r.mailedAt ? ' (gesendet ' + esc(new Date(r.mailedAt).toLocaleDateString('de-AT')) + ')' : '') + '" aria-label="Meilenstein-Mail">' + (r.mailedAt ? '✉✓' : '✉') + '</button>' : '') : '') + '</td></tr>'; }).join('');
+  let a = ps.start || t.start || t0, b = ps.end || t.due || addDays(a, 30); if (t0 < a && diffDays(t0, a) < 60) a = t0; a = addDays(a, -7); b = addDays(b, 10);
+  const sc = ppScale(a, b);
+  const gantt = t.plan.map((r, i) => '<div class="g-r pp-g' + (R[i].parent ? ' par' : '') + '"><div class="g-lab" style="padding-left:' + (r.lvl * 14) + 'px">' + (R[i].parent ? '<b>' + esc(r.name) + '</b>' : esc(r.name)) + '</div><div class="g-t">' + sc.grid + ppBar(r, R[i], sc, col, t0, depConflict(t, i, R)) + (t0 >= a && t0 <= b ? '<span class="g-today" style="left:' + sc.pct(t0) + '%"></span>' : '') + '</div></div>').join('');
+  const f = t.supply ? fcInfo(t.need || t.start) : null;
+  return '<div class="card"><div class="head"><div><h2>' + esc(t.title) + '</h2><span class="small">' + esc(PILLARS[t.p].n) + ' · ' + esc(t.who || '–') + ' · ' + t.plan.length + ' Zeilen' + (ps.start ? ' · ' + fmt(ps.start) + ' – ' + fmt(ps.end) + ' · Fortschritt ' + ps.prog + ' %' : '') + '</span>' + (f ? '<br><span class="small' + (f.date < t0 && t.status !== 'erledigt' ? ' late' : '') + '">◆ Forecast-Meeting ' + fmtD(f.date) + ' – Mengen fix (Ware ab ' + fmt(t.need || t.start) + ', ' + ltWeeks() + ' Wochen Lieferzeit)</span>' : '') + '</div>' +
+    '<div class="row noprint"><button class="btn" data-open="' + esc(t.id) + '">Aufgabe</button>' + (S.canEdit ? '<button class="btn" data-padd="0">+ Phase</button><button class="btn" data-padd="1">+ Arbeitspaket</button><button class="btn" data-padd="ms">+ Meilenstein</button>' : '') + '</div></div>' +
+    (t.plan.length ? '<div class="scroll"><table class="pp"><thead><tr><th>#</th><th>Phase / Arbeitspaket</th><th>Start</th><th>Ende</th><th class="num">Tage</th><th>Verantwortlich</th><th>%</th><th>Status</th><th>Vorgänger</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (S.canEdit ? '<div class="row noprint" style="margin-top:10px"><label class="f">Alle Termine verschieben um (Tage, minus = früher)<input type="number" id="pp-shift" value="' + S.pp.shift + '" style="width:110px"></label><button class="btn" id="pp-shiftgo">Verschieben</button><button class="btn del" id="pp-clear">Plan leeren</button></div>' : '') +
+      '<h3 style="margin-top:18px">Zeitplan</h3><div class="scroll"><div class="gantt"><div class="g-h"><div class="g-lab small">Phase / Arbeitspaket</div><div class="g-t" style="min-height:30px">' + sc.hd + '</div></div>' + gantt + '</div></div>' +
+      '<div class="legend"><span><i style="background:var(--ink)"></i>Phase</span><span><i style="background:' + col + '"></i>Arbeitspaket (dunkler Teil = Fortschritt)</span><span><i style="background:#1C2B39;transform:rotate(45deg)"></i>Meilenstein</span><span><i style="outline:2px solid var(--red)"></i>überfällig / Vorgänger-Konflikt</span></div>'
+      : '<p>Noch kein Projektplan. ' + (S.canEdit ? 'Oben „Projektplan hochladen“ oder mit „+ Phase“ beginnen.' : '') + '</p>') +
+    '<datalist id="dl-people2">' + Object.keys(S.plan.people).map(n => '<option value="' + esc(n) + '">').join('') + '</datalist></div>';
+}
+function ppAllHTML(){
+  const t0 = today(), T = filtered().filter(t => t.plan.length), none = S.plan.tasks.filter(t => !t.plan.length).length;
+  if (!T.length) return '<div class="card"><p>Noch keine Projektpläne. Oben eine Aufgabe wählen und den Plan hochladen oder anlegen – oder eine Excel-Datei mit Spalte „Task-ID“ für mehrere Aufgaben auf einmal hochladen.</p></div>';
+  const all = T.flatMap(t => t.plan.map((r, i) => rollup(t.plan)[i])).filter(x => x.start);
+  let a = all.map(x => x.start).sort()[0] || t0, b = all.map(x => x.end).sort().pop() || addDays(t0, 90); if (t0 < a) a = t0; a = addDays(a, -7); b = addDays(b, 10);
+  const sc = ppScale(a, b);
+  const rows = T.map(t => { const R = rollup(t.plan), ps = planSum(t), col = PILLARS[t.p].c;
+    const head = '<div class="g-r" data-ppt="' + esc(t.id) + '" role="button" tabindex="0"><div class="g-lab"><b>' + esc(t.title) + '</b><span class="small">' + esc(t.who || '–') + ' · ' + ps.prog + ' %</span></div><div class="g-t">' + sc.grid + (ps.start && ps.end ? '<span class="g-b" style="left:' + sc.pct(ps.start) + '%;width:' + Math.max(0.5, sc.pct(addDays(ps.end, 1)) - sc.pct(ps.start)).toFixed(3) + '%;background:' + col + '"><span class="g-prog" style="width:' + ps.prog + '%"></span></span>' : '') + '<span class="g-today" style="left:' + sc.pct(t0) + '%"></span></div></div>';
+    const sub = t.plan.map((r, i) => [r, R[i], i]).filter(([r, x]) => S.pp.deep || r.lvl === 0 || r.ms).map(([r, x, i]) => '<div class="g-r pp-g" data-ppt="' + esc(t.id) + '"><div class="g-lab small" style="padding-left:' + (12 + r.lvl * 12) + 'px">' + esc(r.name) + '</div><div class="g-t">' + sc.grid + ppBar(r, x, sc, col, t0, depConflict(t, i, R)) + '</div></div>').join('');
+    return head + sub; }).join('');
+  return '<div class="card"><div class="head"><div><h2>Gesamtsicht</h2><span class="small">' + T.length + ' Aufgaben mit Projektplan' + (none ? ' · ' + none + ' ohne' : '') + ' · Filter wie unter „Aufgaben“ · Klick öffnet den Plan</span></div><label class="small noprint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pp-deep"' + (S.pp.deep ? ' checked' : '') + '> alle Arbeitspakete zeigen</label></div>' + filterBar() +
+    '<div class="scroll"><div class="gantt"><div class="g-h"><div class="g-lab small">Aufgabe / Phase</div><div class="g-t" style="min-height:30px">' + sc.hd + '</div></div>' + rows + '</div></div></div>';
+}
+/* Upload: Excel/CSV, auch MS-Project-Export (Gliederungsebene, Vorgangsname, Anfang, Ende, Ressourcennamen, % abgeschlossen, Vorgänger) */
+const PC = { tid:/^(task.?id|aufgaben.?id|strategic.?task.?id)$/i, ttl:/^(strategic.?task|strategische aufgabe)$/i, id:/^(id|nr\.?|nummer|#|zeile)$/i, wbs:/^(psp|psp-code|wbs|gliederungsnummer|outline number)/i, lvl:/^(ebene|gliederungsebene|outline level|level|stufe)$/i, phase:/^phase$/i,
+  name:/^(vorgangsname|vorgang|name|task name|arbeitspaket|aufgabe|tätigkeit|activity|schritt|maßnahme|massnahme|phase \/ arbeitspaket)$/i, start:/^(anfang|start|beginn|von|startdatum|start date)\b/i, end:/^(ende|fertig stellen|finish|end|bis|enddatum|end date|fällig)\b/i, dur:/^(dauer|duration)/i,
+  who:/^(ressourcennamen|ressourcen|resource names|verantwortlich|owner|zuständig)/i, prog:/^(% abgeschlossen|% complete|fortschritt|progress|%)/i, ms:/^(meilenstein|milestone)$/i, dep:/^(vorgänger|predecessors|abhängigkeit)/i, st:/^status$/i, note:/^(notiz|notizen|bemerkung|notes|kommentar)/i };
+function durDays(v){ const s = String(v ?? '').trim().toLowerCase(); if (!s) return null; const n = parseFloat(s.replace(',', '.')); if (isNaN(n)) return null; return /woche|week|\bw\b|wo\b/.test(s) ? n * 7 : /monat|month|\bmo\b/.test(s) ? n * 30 : n; }
+async function ppRead(file){
+  let R; try { R = await readRows(file); } catch(e){ toast('Datei konnte nicht gelesen werden (Excel-Bibliothek nicht geladen?)', 7000); return; }
+  const rows = R.rows, hi = rows.findIndex(r => (r || []).some(v => PC.name.test(String(v).trim())) && (r || []).some(v => PC.start.test(String(v).trim()) || PC.end.test(String(v).trim()) || PC.dur.test(String(v).trim())));
+  if (hi < 0){ toast('Spalten „Name/Vorgangsname/Arbeitspaket“ und „Start/Ende“ nicht gefunden – bitte die Vorlage verwenden', 9000); return; }
+  const H = rows[hi].map(v => String(v ?? '').replace(/\s+/g, ' ').trim()), col = {};
+  H.forEach((h, i) => { if (!h) return; const k = ['tid','ttl','wbs','lvl','phase','id','name','start','end','dur','who','prog','ms','dep','st','note'].find(k => col[k] == null && PC[k].test(h)); if (k) col[k] = i; });
+  const raw = rows[hi][col.name];
+  const tx = (r, k) => col[k] == null ? '' : String(r[col[k]] ?? '').trim();
+  const out = []; let phase = null, lastTid = '';
+  rows.slice(hi + 1).forEach(r => { if (!r || !r.some(v => v !== '')) return;
+    const tid = tx(r, 'tid') || (col.ttl != null ? (S.plan.tasks.find(t => t.title.toLowerCase() === tx(r, 'ttl').toLowerCase()) || {}).id || ('new:' + tx(r, 'ttl')) : '') || lastTid; lastTid = tid;
+    const nameRaw = col.name == null ? '' : String(r[col.name] ?? ''), name = nameRaw.trim(), ph = tx(r, 'phase');
+    if (ph && ph !== (phase && phase.name) ){ phase = { name: ph, tid }; out.push({ tid, ext:'', lvl:0, name: ph, start:'', end:'', who:'', prog:0, ms:false, dep:'', st:'offen', note:'', phaseRow:true }); }
+    if (!name) return;
+    let lvl = 0; const lv = parseInt(tx(r, 'lvl'), 10), wb = tx(r, 'wbs');
+    if (!isNaN(lv)) lvl = Math.max(0, lv - 1); else if (wb) lvl = Math.max(0, wb.split('.').filter(Boolean).length - 1); else if (/^[ \t]+/.test(nameRaw)) lvl = Math.min(3, Math.floor(nameRaw.match(/^[ \t]+/)[0].replace(/\t/g, '    ').length / 2));
+    if (ph) lvl = Math.max(1, lvl);
+    let start = xDate(r[col.start]), end = xDate(r[col.end]); const d = durDays(r[col.dur]);
+    if (start && !end && d != null) end = addDays(start, Math.max(0, Math.ceil(d) - 1)); if (end && !start && d != null) start = addDays(end, -Math.max(0, Math.ceil(d) - 1));
+    const msv = tx(r, 'ms'), ms = /^(ja|yes|x|1|true|wahr)$/i.test(msv) || d === 0;
+    const pv = r[col.prog]; let prog = typeof pv === 'number' ? (pv <= 1 && pv > 0 && !/%/.test(String(pv)) ? pv * 100 : pv) : parseFloat(String(pv ?? '').replace('%', '').replace(',', '.')) || 0;
+    const st = tx(r, 'st') ? xStatus(tx(r, 'st')) : prog >= 100 ? 'erledigt' : prog > 0 ? 'arbeit' : 'offen';
+    out.push({ tid, ext: tx(r, 'id'), lvl, name, start, end: ms ? (start || end) : end, who: tx(r, 'who').replace(/\[[^\]]*\]/g, '').replace(/;\s*/g, ' / '), prog: clamp100(prog), ms, dep: tx(r, 'dep'), st, note: tx(r, 'note') });
+  });
+  if (!out.length){ toast('Keine Zeilen gefunden', 6000); return; }
+  const multi = col.tid != null || col.ttl != null;
+  S.pp.imp = { name: file.name, rows: out, multi, target: multi ? '' : (S.pp.tid || 'new'), mode: 'replace', cols: Object.keys(col).map(k => H[col[k]]) };
+  S.view = 'plan'; render(); window.scrollTo(0, 0);
+}
+function ppBuild(list){
+  /* Vorgänger: Nummern aus der Datei (Spalte ID oder Zeilennummer) → interne Zeilen-IDs */
+  const rows = list.map(x => Object.assign({}, x, { id: 'r' + rid() }));
+  const byExt = {}; rows.forEach((r, i) => { byExt[r.ext || String(i + 1)] = r.id; });
+  rows.forEach(r => { r.dep = String(r.dep || '').split(/[,;]+/).map(s => (s.match(/\d+/) || [''])[0]).filter(Boolean).map(n => byExt[n]).filter(Boolean).join(','); });
+  return normRows(rows);
+}
+function ppImpHTML(){
+  const I = S.pp.imp; if (!I) return '';
+  const groups = {}; I.rows.forEach(r => (groups[I.multi ? r.tid : '_'] = groups[I.multi ? r.tid : '_'] || []).push(r));
+  const tname = id => id.startsWith('new:') ? 'Neue Aufgabe: ' + id.slice(4) : ((S.plan.tasks.find(t => t.id === id) || {}).title || '⚠ unbekannte Task-ID ' + id);
+  return '<div class="card" style="border-color:var(--blue)"><div class="head"><div><h2>Projektplan übernehmen · ' + esc(I.name) + '</h2><span class="small">' + I.rows.length + ' Zeilen · erkannte Spalten: ' + esc(I.cols.join(', ')) + '</span></div><div class="row"><button class="btn pri" id="ppi-go">Übernehmen</button><button class="btn" id="ppi-x">Abbrechen</button></div></div>' +
+    (I.multi ? '<p class="small">Die Datei enthält Pläne für ' + Object.keys(groups).length + ' Aufgaben (Spalte Task-ID bzw. Strategic Task): ' + Object.keys(groups).map(k => esc(tname(k)) + ' (' + groups[k].length + ')').join(' · ') + '</p>'
+      : '<div class="row"><label class="f" style="flex:1 1 320px">Für Aufgabe<select id="ppi-target"><option value="new"' + (I.target === 'new' ? ' selected' : '') + '>Neue Aufgabe: ' + esc(I.name.replace(/\.[^.]+$/, '')) + '</option>' + S.plan.tasks.map(t => '<option value="' + esc(t.id) + '"' + (I.target === t.id ? ' selected' : '') + '>' + esc(t.title) + (t.plan.length ? ' (' + t.plan.length + ' Zeilen)' : '') + '</option>').join('') + '</select></label></div>') +
+    '<div class="row" style="margin:8px 0"><label class="chip' + (I.mode === 'replace' ? ' on' : '') + '"><input type="radio" name="ppi-mode" value="replace"' + (I.mode === 'replace' ? ' checked' : '') + ' hidden>Bestehenden Plan ersetzen</label><label class="chip' + (I.mode === 'append' ? ' on' : '') + '"><input type="radio" name="ppi-mode" value="append"' + (I.mode === 'append' ? ' checked' : '') + ' hidden>Anhängen</label></div>' +
+    '<div class="scroll" style="max-height:340px"><table><thead><tr><th>Name</th><th>Start</th><th>Ende</th><th>Verantwortlich</th><th>%</th><th>Vorgänger</th></tr></thead><tbody>' + I.rows.slice(0, 120).map(r => '<tr><td><span style="padding-left:' + r.lvl * 16 + 'px">' + (r.ms ? '◆ ' : '') + (r.lvl === 0 ? '<b>' + esc(r.name) + '</b>' : esc(r.name)) + '</span></td><td>' + fmt(r.start) + '</td><td>' + fmt(r.end) + '</td><td>' + esc(r.who) + '</td><td>' + r.prog + '</td><td class="small">' + esc(r.dep) + '</td></tr>').join('') + '</tbody></table></div>' + (I.rows.length > 120 ? '<p class="small">… ' + (I.rows.length - 120) + ' weitere Zeilen</p>' : '') + '</div>';
+}
+function ppApply(){
+  const I = S.pp.imp; if (!I) return; let n = 0, nt = 0;
+  const groups = {}; I.rows.forEach(r => (groups[I.multi ? r.tid : I.target] = groups[I.multi ? r.tid : I.target] || []).push(r));
+  Object.entries(groups).forEach(([tid, list]) => {
+    let t;
+    if (tid === 'new' || tid.startsWith('new:')){ t = normTask({ p:'PX', title: tid === 'new' ? I.name.replace(/\.[^.]+$/, '') : tid.slice(4), status:'offen', src: I.name }); S.plan.tasks.push(t); }
+    else t = S.plan.tasks.find(x => x.id === tid);
+    if (!t) return;
+    const rows = ppBuild(list); t.plan = I.mode === 'append' ? t.plan.concat(rows) : rows; syncFromPlan(t); t.upd = new Date().toISOString(); n += rows.length; nt++; S.pp.tid = t.id;
+    whoNames(rows.map(r => r.who).join(' / ')).forEach(x => { if (!/@/.test(x) && !(x in S.plan.people)) S.plan.people[x] = ''; });
+  });
+  if (nt > 1) S.pp.tid = '';
+  S.pp.imp = null; markDirty(); render(); toast(n + ' Zeilen in ' + nt + (nt === 1 ? ' Projektplan' : ' Projektpläne') + ' übernommen', 6000);
+}
+async function ppExport(template){
+  try { await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'XLSX'); } catch(e){ toast('Excel-Bibliothek nicht verfügbar'); return; }
+  const H = ['Task-ID','Strategic Task','ID','Ebene','Name','Start','Ende','Dauer','Verantwortlich','Fortschritt %','Status','Meilenstein','Vorgänger','Notizen'];
+  const D = s => isIso(s) ? new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10))) : '';
+  const T = template ? [normTask({ id:'cp06', title:'Matt-Serie Kochfelder und Backöfen – Launch Q1 2027', plan:[
+    { id:'a', lvl:0, name:'Vorbereitung' }, { id:'b', lvl:1, name:'SKU-Auswahl und Mengenplanung', start:'2026-12-01', end:'2026-12-11', who:'Produktmanagement' }, { id:'c', lvl:1, name:'SKU-Commitment an Supply Chain', start:'2026-12-15', ms:true, who:'Produktmanagement', dep:'b' },
+    { id:'d', lvl:0, name:'Launch' }, { id:'e', lvl:1, name:'Schulung Fachhandel (App)', start:'2027-01-11', end:'2027-02-19', who:'Trade Marketing', dep:'c' }, { id:'f', lvl:1, name:'Launch-Paket (Flyer, POS)', start:'2027-02-01', end:'2027-02-26', who:'Marketing' }, { id:'g', lvl:1, name:'Ware verfügbar', start:'2027-03-01', ms:true, who:'Supply Chain' } ] })] : S.plan.tasks.filter(t => S.pp.tid ? t.id === S.pp.tid : t.plan.length);
+  const rows = T.flatMap(t => { const R = rollup(t.plan); return t.plan.map((r, i) => [t.id, t.title, i + 1, r.lvl + 1, r.name, D(R[i].start), D(r.ms ? R[i].start : R[i].end), r.ms ? 0 : (R[i].start && R[i].end ? diffDays(R[i].start, R[i].end) + 1 : ''), r.who, R[i].prog, STATUS[r.st], r.ms ? 'Ja' : '', depIdx(t, r.dep), r.note]); });
+  const ws = XLSX.utils.aoa_to_sheet([H].concat(rows), { cellDates:true, dateNF:'dd\\.mm\\.yyyy' });
+  ws['!cols'] = [8,36,5,6,44,12,12,7,26,11,11,11,11,30].map(w => ({ wch:w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Projektplan');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Hinweise'],['Eine Zeile je Phase, Arbeitspaket oder Meilenstein. Ebene 1 = Phase, 2 = Arbeitspaket, 3 = Unterpaket (alternativ Spalte „Phase“ oder PSP-Code 1.2.3).'],['Task-ID / Strategic Task: optional – damit lassen sich Pläne für mehrere Aufgaben in einer Datei hochladen. Ohne die Spalte wird beim Upload die Aufgabe gewählt.'],['Ende fehlt? Dann zählt Start + Dauer (Tage, „2 Wochen“ geht auch). Dauer 0 oder Meilenstein = Ja → Meilenstein.'],['Vorgänger: ID(s) der Zeilen, die vorher fertig sein müssen, z. B. 2 oder 2;5.'],['MS Project: Datei → Speichern unter → Excel-Arbeitsmappe (Felder Gliederungsebene, Vorgangsname, Anfang, Ende, Ressourcennamen, % abgeschlossen, Vorgänger).']]), 'Hinweise');
+  const out = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+  saveFile(template ? 'Projektplan_Vorlage.xlsx' : 'Projektplan_' + (S.pp.tid ? T[0].title.replace(/[^\wäöüÄÖÜß]+/g, '_').slice(0, 40) : 'alle') + '_' + today() + '.xlsx', new Blob([out], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+/* Bearbeiten */
+const ppTask = () => S.plan.tasks.find(x => x.id === S.pp.tid);
+function ppChanged(t, rerender){ syncFromPlan(t); t.upd = new Date().toISOString(); markDirty(); renderKpis(); if (rerender){ const y = window.scrollY; $('app').innerHTML = vPlan(); window.scrollTo(0, y); } }
+function ppNew(lvl, ms, after){ const t = ppTask(); if (!t) return; const base = after != null ? t.plan[after] : t.plan[t.plan.length - 1];
+  const s = (base && (base.end || base.start)) ? addDays(base.end || base.start, 1) : (t.start || today());
+  const r = normRows([{ lvl: lvl == null ? (base ? base.lvl : 0) : lvl, name:'', start: ms ? s : s, end: ms ? '' : addDays(s, 6), ms: !!ms, who:'' }])[0];
+  if (after != null) t.plan.splice(after + 1, 0, r); else t.plan.push(r);
+  ppChanged(t, true); const i = t.plan.indexOf(r), el = document.querySelector('tr[data-pi="' + i + '"] [data-pf=name]'); if (el) el.focus(); }
+
+/* ---------------- Meilenstein erreicht → editierbare E-Mail an das Projektteam ---------------- */
+const MM_SUBJ = 'Meilenstein erreicht: {Meilenstein} – {Aufgabe}';
+const MM_BODY = 'Hallo zusammen,\n\nim Projekt „{Aufgabe}“ haben wir den Meilenstein „{Meilenstein}“ erreicht (geplant {Plandatum}, erreicht {Erreicht am}).\n\nStand: {Fortschritt} % · Zeitraum {Start} – {Ende}\n\nNächste Schritte:\n{Nächste Schritte}\n\nDanke an alle für den Einsatz!\n\nBeste Grüße\n{Absender}';
+S.mq = []; S.meName = '';
+function mmSet(){ const m = (S.plan.settings.msMail = S.plan.settings.msMail || {}); return { on: m.on !== false, auto: !!m.auto, subj: m.subj || MM_SUBJ, body: m.body || MM_BODY, cc: m.cc || '', sender: m.sender || S.meName || '' }; }
+/* Projektteam = Feld „Projektteam“ + Verantwortliche der Aufgabe, der Meilensteine und aller Projektplan-Zeilen */
+function teamMails(t){ return [...new Set(whoMails([t.team, t.who].concat(t.ms.map(m => m.who), t.plan.map(r => r.who)).filter(Boolean).join(' / ')))]; }
+function teamOpenNames(t){ return [...new Set(whoNames([t.team, t.who].concat(t.ms.map(m => m.who), t.plan.map(r => r.who)).filter(Boolean).join(' / ')))].filter(n => !/@/.test(n) && !whoMails(n).length); }
+function mmNext(t, skipId){
+  const R = rollup(t.plan), list = t.plan.map((r, i) => [r, R[i]]).filter(([r, x]) => !x.parent && x.prog < 100 && r.id !== skipId).map(([r, x]) => ({ d: r.ms ? x.start : x.end, txt: (r.ms ? '◆ ' : '') + r.name, who: r.who }))
+    .concat(t.ms.filter(m => !m.done && m.id !== skipId).map(m => ({ d: m.date, txt: m.text, who: m.who })))
+    .filter(x => x.d).sort((a, b) => a.d < b.d ? -1 : 1).slice(0, 5);
+  return list.length ? list.map(x => '• ' + fmt(x.d) + ' – ' + x.txt + (x.who ? ' (' + x.who + ')' : '')).join('\n') : '• keine offenen Schritte';
+}
+function mmFill(tpl, t, m){
+  const ps = t.plan.length ? planSum(t) : { start: t.start, end: t.due, prog: t.status === 'erledigt' ? 100 : t.prog };
+  const v = { 'Meilenstein': m.text, 'Aufgabe': t.title, 'Säule': PILLARS[t.p].n, 'Plandatum': fmt(m.date), 'Erreicht am': fmt(today()), 'Fortschritt': ps.prog, 'Start': fmt(ps.start), 'Ende': fmt(ps.end), 'Nächste Schritte': mmNext(t, m.id), 'Verantwortlich': m.who || t.who || '–', 'Ziel': t.goal || '–', 'Absender': mmSet().sender };
+  return String(tpl).replace(/\{([^}]+)\}/g, (a, k) => k in v ? String(v[k]) : a);
+}
+/* Auslöser: Meilenstein wechselt auf erledigt (Aufgaben-Meilenstein oder Meilenstein-Zeile im Projektplan) */
+function mmQueue(t, m, force){ if ((!mmSet().on && !force) || !S.canEdit || !m) return; if (S.mq.some(x => x.tid === t.id && x.mid === m.id)) return; S.mq.push({ tid: t.id, mid: m.id, kind: m.kind, force: !!force }); setTimeout(mmNextDlg, 50); }
+const msObj = (t, mid) => { const a = t.ms.find(x => x.id === mid); if (a) return { id:a.id, text:a.text, date:a.date, who:a.who, kind:'ms', ref:a }; const r = t.plan.find(x => x.id === mid); if (r){ const R = rollup(t.plan)[t.plan.indexOf(r)]; return { id:r.id, text:r.name, date:R.start, who:r.who, kind:'pms', ref:r }; } return null; };
+function mmNextDlg(){
+  if ($('mm') || !S.mq.length) return;
+  const q = S.mq[0], t = S.plan.tasks.find(x => x.id === q.tid), m = t && msObj(t, q.mid); if (!m){ S.mq.shift(); return mmNextDlg(); }
+  const st = mmSet(), to = teamMails(t), miss = teamOpenNames(t);
+  if (st.auto && !q.force && S.plan.settings.mailFlowUrl && to.length){ mmSend(t, m, { to: to.join('; '), cc: st.cc, subject: mmFill(st.subj, t, m), body: mmFill(st.body, t, m) }, 'flow').then(() => { S.mq.shift(); mmNextDlg(); }); return; }
+  const o = document.createElement('div'); o.className = 'ov'; o.id = 'mm';
+  o.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="head"><div><h2 id="mm-h">◆ Meilenstein erreicht</h2><span class="small">' + esc(m.text) + ' · ' + esc(t.title) + (S.mq.length > 1 ? ' · noch ' + (S.mq.length - 1) + ' weitere' : '') + '</span></div></div>' +
+    '<p class="small" style="margin-top:0">E-Mail an das Projektteam – vor dem Senden frei bearbeitbar.' + (miss.length ? ' <span class="warn">Ohne E-Mail-Adresse: ' + esc(miss.join(', ')) + '</span> (unter „Team & Einstellungen“ ergänzen).' : '') + '</p>' +
+    '<div class="grid"><label class="f full">An (mit ;)<input type="text" id="mm-to" value="' + esc(to.join('; ')) + '"></label><label class="f full">Cc<input type="text" id="mm-cc" value="' + esc(st.cc) + '"></label>' +
+    '<label class="f full">Betreff<input type="text" id="mm-subj" value="' + esc(mmFill(st.subj, t, m)) + '"></label><label class="f full">Text<textarea id="mm-body" style="min-height:260px">' + esc(mmFill(st.body, t, m)) + '</textarea></label></div>' +
+    '<div class="row" style="margin-top:12px;justify-content:space-between"><div class="row">' + (S.plan.settings.mailFlowUrl ? '<button class="btn pri" id="mm-flow">Senden (Power Automate)</button>' : '') + '<button class="btn' + (S.plan.settings.mailFlowUrl ? '' : ' pri') + '" id="mm-owa">In Outlook öffnen</button><button class="btn" id="mm-mailto">E-Mail-Programm</button><button class="btn" id="mm-copy">Text kopieren</button></div><button class="btn" id="mm-skip">Nicht senden</button></div>' +
+    (S.plan.settings.mailFlowUrl ? '' : '<p class="small">Tipp: Mit einer Power-Automate-Mail-Adresse (Team & Einstellungen) geht die Mail direkt aus der App raus.</p>') + '</div>';
+  document.body.appendChild(o); const b = $('mm-flow') || $('mm-owa'); if (b) b.focus();
+}
+const mmVals = () => ({ to: $('mm-to').value.trim(), cc: $('mm-cc').value.trim(), subject: $('mm-subj').value, body: $('mm-body').value });
+const mmList = s => String(s || '').split(/[;,\s]+/).filter(x => /^\S+@\S+\.\S+$/.test(x));
+async function mmSend(t, m, v, how){
+  if (how === 'flow'){
+    if (!mmList(v.to).length){ toast('Bitte mindestens eine E-Mail-Adresse eintragen'); return false; }
+    try { await fetch(S.plan.settings.mailFlowUrl, { method:'POST', mode:'no-cors', headers:{ 'content-type':'text/plain' }, body: JSON.stringify({ source:'strategic-tasks', type:'mail', version:1, sentAt: new Date().toISOString(), mail:{ to: mmList(v.to).join(';'), cc: mmList(v.cc).join(';'), subject: v.subject, body: esc(v.body).replace(/\n/g, '<br>'), aufgabe: t.title, meilenstein: m.text } }) }); }
+    catch(e){ toast('Mail konnte nicht übergeben werden – Flow-Adresse prüfen', 7000); return false; }
+    toast('Mail an ' + mmList(v.to).length + ' Empfänger übergeben');
+  }
+  const now = new Date().toISOString(); m.ref.mailedAt = now;
+  t.log = (t.log || []).concat([{ at: now, kind:'mail', how, ms: m.text, to: mmList(v.to).join('; '), subject: v.subject }]).slice(-50);
+  markDirty(); return true;
+}
+function mmClose(){ const o = $('mm'); if (o) o.remove(); S.mq.shift(); if (S.view === 'plan' || S.view === 'start') render(); setTimeout(mmNextDlg, 100); }
+const owaMail = v => 'https://outlook.office.com/mail/deeplink/compose?' + new URLSearchParams({ to: mmList(v.to).join(';'), cc: mmList(v.cc).join(';'), subject: v.subject, body: v.body }).toString();
+const mailtoUrl = v => 'mailto:' + mmList(v.to).join(';') + '?' + ['cc=' + encodeURIComponent(mmList(v.cc).join(';')), 'subject=' + encodeURIComponent(v.subject), 'body=' + encodeURIComponent(v.body)].join('&');
+document.addEventListener('click', async e => {
+  const id = e.target.id; if (!/^mm-/.test(id) || !S.mq.length) return;
+  const q = S.mq[0], t = S.plan.tasks.find(x => x.id === q.tid), m = t && msObj(t, q.mid); if (!m){ mmClose(); return; }
+  if (id === 'mm-skip'){ mmClose(); return; }
+  const v = mmVals();
+  if (id === 'mm-flow'){ if (await mmSend(t, m, v, 'flow')) mmClose(); return; }
+  if (id === 'mm-owa'){ window.open(owaMail(v), '_blank', 'noopener'); await mmSend(t, m, v, 'outlook'); toast('Entwurf in Outlook geöffnet – dort „Senden“'); mmClose(); return; }
+  if (id === 'mm-mailto'){ location.href = mailtoUrl(v); await mmSend(t, m, v, 'mailto'); mmClose(); return; }
+  if (id === 'mm-copy'){ try { await navigator.clipboard.writeText('An: ' + v.to + (v.cc ? '\nCc: ' + v.cc : '') + '\nBetreff: ' + v.subject + '\n\n' + v.body); toast('Mail-Text kopiert'); } catch(x){ toast('Kopieren nicht möglich'); } return; }
+});
+/* Manuell erneut senden: ✉ am Meilenstein */
+document.addEventListener('click', e => { const b = e.target.closest('[data-mmsend]'); if (!b) return; const [tid, mid] = b.dataset.mmsend.split('|'); const t = S.plan.tasks.find(x => x.id === tid); if (!t) return; if ($('ov') && S.sel){ commitTask(); } const tt = S.plan.tasks.find(x => x.id === tid) || t; const m = msObj(tt, mid); if (m){ S.mq = S.mq.filter(x => !(x.tid === tid && x.mid === mid)); mmQueue(tt, m, true); } });
+
+/* ---------------- Ereignisse ---------------- */
+document.addEventListener('click', async e => {
+  const t = e.target, tab = t.closest('[data-tab]'); if (tab){ S.view = tab.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (t.id === 'seed'){ if (S.plan && S.plan.tasks.length && !(await ask('Den CP-2027-Vorschlag zusätzlich laden?', 'Laden'))) return; const sp = seedPlan(); if (!S.plan) S.plan = sp; else { sp.tasks.forEach(x => { if (!S.plan.tasks.some(y => y.id === x.id)) S.plan.tasks.push(x); }); Object.entries(sp.people).forEach(([k, v]) => { if (!(k in S.plan.people)) S.plan.people[k] = v; }); } markDirty(); S.view = 'zeitplan'; render(); toast(SEED.length + ' Aufgaben aus dem CP 2027 geladen – Termine bitte prüfen', 6000); return; }
+  const op = t.closest('[data-open]'); if (op && !$('ov')){ openTask(op.dataset.open); return; }
+  if (t.id === 'new'){ openTask(null, true); return; }
+  if (t.id === 't-x' || t.id === 'ov'){ closeTask(); return; }
+  if (t.id === 't-ok'){ commitTask(); return; }
+  if (t.id === 't-madd'){ readTask(); S.sel.t.ms.push({ id:'m' + rid(), text:'', date:'', who:'', done:false }); drawTask(); const l = document.querySelectorAll('#ov [data-mf=text]'); if (l.length) l[l.length - 1].focus(); return; }
+  if (t.closest('[data-mdel]')){ readTask(); S.sel.t.ms.splice(+t.closest('tr').dataset.mi, 1); drawTask(); return; }
+  if (t.id === 't-fcms'){ const x = readTask(), f = fcInfo(x.need || x.start); if (!f) return; [['Mengenplanung abstimmen (Sales / Produktmanagement)', 7], ['Mengen an Supply Chain übergeben', 1], ['Forecast-Meeting: Mengen fix', 0]].forEach(([tx, d]) => { if (!x.ms.some(m => m.text === tx)) x.ms.push({ id:'m' + rid(), text:tx, date:addDays(f.date, -d), who: d ? x.who : 'Supply Chain', done:false }); }); x.ms.sort((a, b) => (a.date || '9') < (b.date || '9') ? -1 : 1); drawTask(); return; }
+  if (t.id === 't-del'){ if (!(await ask('Aufgabe „' + S.sel.t.title + '“ löschen?', 'Löschen'))) return; S.plan.tasks = S.plan.tasks.filter(x => x.id !== S.sel.t.id); closeTask(); markDirty(); render(); return; }
+  if (t.id === 't-dup'){ const c = normTask(Object.assign(clone(readTask()), { id:'t' + rid(), title: S.sel.t.title + ' (Kopie)', status:'offen', prog:0 })); c.ms.forEach(m => { m.id = 'm' + rid(); m.done = false; }); S.sel = { t:c, isNew:true }; drawTask(); return; }
+  if (t.id === 't-ics'){ icsDownload([readTask()], 'Strategic_Task_' + S.sel.t.title.replace(/[^\w]+/g, '_').slice(0, 40) + '.ics'); return; }
+  if (t.id === 'ics-all'){ icsDownload(S.plan.tasks, 'Strategic_Tasks_Termine.ics'); return; }
+  if (t.id === 'xls-out'){ xlsExport(false); return; }
+  if (t.id === 'xls-tpl'){ xlsExport(true); return; }
+  if (t.id === 'imp-x'){ S.imp = null; render(); return; }
+  if (t.id === 'imp-go'){ if (S.imp.mode === 'replace' && !(await ask('Den ganzen Plan durch die Datei ersetzen? Nicht enthaltene Aufgaben werden gelöscht.', 'Ersetzen'))) return; applyImport(); return; }
+  const fc = t.closest('[data-fccopy]'); if (fc){ try { await navigator.clipboard.writeText(agendaText(fc.dataset.fccopy)); toast('Agenda kopiert'); } catch(x){ toast('Kopieren nicht möglich'); } return; }
+  if (t.id === 'pp-add'){ const n = $('pp-n').value.trim(); if (!n) return; S.plan.people[n] = $('pp-m').value.trim(); markDirty(); render(); return; }
+  const pd = t.closest('[data-ppdel]'); if (pd){ delete S.plan.people[pd.dataset.ppdel]; markDirty(); render(); return; }
+  if (t.id === 'cal-all'){ if (!S.plan.settings.flowUrl){ toast('Zuerst die Power-Automate-Adresse eintragen'); return; } S.plan.calSync = {}; markDirty(); await save(); return; }
+  if (t.id === 'json-out'){ saveFile('Strategic_Tasks_Sicherung_' + today() + '.json', new Blob([JSON.stringify(S.plan, null, 1)], { type:'application/json' })); return; }
+  if (t.id === 'ver'){ showVersions(); return; }
+  if (t.id === 'mm-s-reset'){ S.plan.settings.msMail = Object.assign({}, S.plan.settings.msMail, { subj:'', body:'' }); markDirty(); render(); toast('Vorlage zurückgesetzt'); return; }
+  const vr = t.closest('[data-ver]'); if (vr){ const v = S.ver[+vr.dataset.ver]; if (!v || !(await ask('Stand vom ' + new Date(v.at).toLocaleString('de-AT') + ' wiederherstellen?', 'Wiederherstellen'))) return; S.plan = normPlan(v.plan); markDirty(); render(); toast('Stand wiederhergestellt'); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ov')) closeTask(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.g-r[data-open]')){ e.preventDefault(); openTask(e.target.dataset.open); } });
+document.addEventListener('input', e => { const t = e.target;
+  if (t.id === 'f-q'){ S.f.q = t.value; const p = t.selectionStart; render(); const n = $('f-q'); if (n){ n.focus(); n.setSelectionRange(p, p); } return; }
+  const pp = t.dataset && t.dataset.pp; if (pp != null){ S.plan.people[pp] = t.value; markDirty(); return; }
+  if (t.id === 's-title'){ S.plan.title = t.value; $('ttl').textContent = t.value; markDirty(); return; }
+  if (t.id === 's-flow'){ S.plan.settings.flowUrl = t.value.trim(); markDirty(); return; }
+  if (t.id === 's-fcinv'){ S.plan.settings.fcInvite = t.value; markDirty(); return; }
+  const mk = { 'mm-s-cc':'cc', 'mm-s-sender':'sender', 'mm-s-subj':'subj', 'mm-s-body':'body' }[t.id]; if (mk){ S.plan.settings.msMail = Object.assign({}, S.plan.settings.msMail, { [mk]: t.value }); markDirty(); return; }
+  if (t.id === 'mm-s-flow'){ S.plan.settings.mailFlowUrl = t.value.trim(); markDirty(); return; }
+});
+document.addEventListener('change', e => { const t = e.target;
+  if (t.id === 'f-p'){ S.f.p = t.value; render(); return; } if (t.id === 'f-st'){ S.f.st = t.value; render(); return; } if (t.id === 'f-who'){ S.f.who = t.value; render(); return; }
+  if (t.id === 'mm-s-on' || t.id === 'mm-s-auto'){ S.plan.settings.msMail = Object.assign({}, S.plan.settings.msMail, { [t.id === 'mm-s-on' ? 'on' : 'auto']: t.checked }); markDirty(); return; }
+  if (t.id === 's-lt'){ S.plan.settings.ltWeeks = Math.max(1, Math.min(26, parseInt(t.value, 10) || 8)); markDirty(); render(); return; }
+  if (t.id === 'xls-in' && t.files[0]){ importFile(t.files[0]); return; }
+  if (t.name === 'imp-mode'){ S.imp.mode = t.value; render(); return; }
+  if (t.dataset && t.dataset.imp != null){ S.imp.list[+t.dataset.imp]._on = t.checked; const b = $('imp-go'); if (b) b.textContent = S.imp.list.filter(x => x._on).length + ' übernehmen'; return; }
+  if (['t-supply','t-start','t-need','t-status'].includes(t.id) && S.sel){ readTask(); if (t.id === 't-status' && t.value === 'erledigt') S.sel.t.prog = 100; drawTask(); return; }
+});
+window.addEventListener('beforeunload', e => { if (S.dirty){ save(); e.preventDefault(); e.returnValue = ''; } });
+
+document.addEventListener('click', async e => {
+  if (S.view !== 'plan' && e.target.id !== 't-plan') return; const t = e.target;
+  if (t.id === 't-plan'){ const x = readTask(); if (S.canEdit && x.title){ commitTask(); } else closeTask(); S.pp.tid = x.id; S.view = 'plan'; render(); window.scrollTo(0, 0); return; }
+  const pt = t.closest('[data-ppt]'); if (pt){ S.pp.tid = pt.dataset.ppt; render(); window.scrollTo(0, 0); return; }
+  if (t.id === 'ppi-x'){ S.pp.imp = null; render(); return; }
+  if (t.id === 'ppi-go'){ const I = S.pp.imp, tg = !I.multi && S.plan.tasks.find(x => x.id === I.target); if (I.mode === 'replace' && ((tg && tg.plan.length) || (I.multi && Object.keys(I.rows.reduce((m, r) => (m[r.tid] = 1, m), {})).some(id => (S.plan.tasks.find(x => x.id === id) || { plan:[] }).plan.length))) && !(await ask('Bestehende Projektpläne werden ersetzt. Fortfahren?', 'Ersetzen'))) return; ppApply(); return; }
+  if (t.id === 'pp-tpl'){ ppExport(true); return; }
+  if (t.id === 'pp-xls'){ ppExport(false); return; }
+  const ad = t.closest('[data-padd]'); if (ad){ const v = ad.dataset.padd; ppNew(v === 'ms' ? 1 : +v, v === 'ms'); return; }
+  const T = ppTask(); if (!T) return;
+  if (t.id === 'pp-shiftgo'){ const n = parseInt(($('pp-shift') || {}).value, 10) || 0; if (!n) return; T.plan.forEach(r => { if (r.start) r.start = addDays(r.start, n); if (r.end) r.end = addDays(r.end, n); }); ppChanged(T, true); toast('Alle Termine um ' + n + ' Tage verschoben'); return; }
+  if (t.id === 'pp-clear'){ if (!(await ask('Projektplan „' + T.title + '“ komplett leeren?', 'Leeren'))) return; T.plan = []; ppChanged(T, true); return; }
+  const b = t.closest('[data-pa]'); if (!b || !S.canEdit) return; const i = +b.closest('tr').dataset.pi, P = T.plan, r = P[i]; if (!r) return;
+  const blockEnd = k => { let j = k + 1; while (j < P.length && P[j].lvl > P[k].lvl) j++; return j; };
+  const a = b.dataset.pa;
+  if (a === 'in'){ if (i > 0) r.lvl = Math.min(3, P[i - 1].lvl + 1, r.lvl + 1); }
+  else if (a === 'out') r.lvl = Math.max(0, r.lvl - 1);
+  else if (a === 'ms'){ r.ms = !r.ms; if (r.ms){ r.start = r.start || r.end; r.end = ''; } else if (r.start) r.end = r.start; }
+  else if (a === 'up'){ if (i === 0) return; const e2 = blockEnd(i), blk = P.splice(i, e2 - i); P.splice(i - 1, 0, ...blk); }
+  else if (a === 'down'){ const e2 = blockEnd(i); if (e2 >= P.length) return; const nx = P.splice(e2, 1)[0]; P.splice(i, 0, nx); }
+  else if (a === 'add'){ ppNew(r.lvl, false, blockEnd(i) - 1); return; }
+  else if (a === 'del'){ const e2 = blockEnd(i), n = e2 - i; if (n > 1 && !(await ask('„' + (r.name || 'Zeile ' + (i + 1)) + '“ mit ' + (n - 1) + ' Unterzeilen löschen?', 'Löschen'))) return; const gone = P.splice(i, n).map(x => x.id); P.forEach(x => { x.dep = x.dep.split(',').filter(d => d && !gone.includes(d)).join(','); }); }
+  ppChanged(T, true);
+});
+document.addEventListener('change', e => { const t = e.target; if (S.view !== 'plan') return;
+  if (t.id === 'pp-sel'){ S.pp.tid = t.value; render(); return; }
+  if (t.id === 'pp-deep'){ S.pp.deep = t.checked; render(); return; }
+  if (t.id === 'pp-file' && t.files[0]){ ppRead(t.files[0]); t.value = ''; return; }
+  if (t.id === 'ppi-target'){ S.pp.imp.target = t.value; return; }
+  if (t.name === 'ppi-mode'){ S.pp.imp.mode = t.value; render(); return; }
+  if (t.id === 'pp-shift'){ S.pp.shift = parseInt(t.value, 10) || 0; return; }
+  const f = t.dataset && t.dataset.pf; if (!f) return; const T = ppTask(), r = T && T.plan[+t.closest('tr').dataset.pi]; if (!r) return;
+  const wasDone = r.prog >= 100 || r.st === 'erledigt';
+  if (f === 'prog'){ r.prog = clamp100(t.value); if (r.prog >= 100) r.st = 'erledigt'; else if (r.prog > 0 && r.st === 'offen') r.st = 'arbeit'; }
+  else if (f === 'st'){ r.st = t.value; if (r.st === 'erledigt') r.prog = 100; }
+  else if (f === 'dep') r.dep = t.value.split(/[,;\s]+/).map(n => T.plan[(parseInt(n, 10) || 0) - 1]).filter(x => x && x !== r).map(x => x.id).join(',');
+  else if (f === 'start'){ r.start = t.value; if (r.end && r.end < r.start) r.end = r.start; }
+  else if (f === 'end'){ r.end = t.value; if (r.start && r.end && r.end < r.start) r.start = r.end; }
+  else r[f] = t.value;
+  ppChanged(T, true);
+  if (r.ms && wasDone === false && (r.prog >= 100 || r.st === 'erledigt') && !r.mailedAt) mmQueue(T, msObj(T, r.id));
+});
+document.addEventListener('input', e => { const t = e.target; if (S.view !== 'plan' || !t.dataset || (t.dataset.pf !== 'name' && t.dataset.pf !== 'who')) return; const T = ppTask(), r = T && T.plan[+t.closest('tr').dataset.pi]; if (r){ r[t.dataset.pf] = t.value; markDirty(); } });
+document.addEventListener('keydown', e => { const t = e.target; if (S.view !== 'plan' || e.key !== 'Enter' || !t.dataset || t.dataset.pf !== 'name' || !S.canEdit) return; e.preventDefault(); const i = +t.closest('tr').dataset.pi, T = ppTask(); if (T){ T.plan[i].name = t.value; ppNew(T.plan[i].lvl, false, i); } });
+window.__ST = { vPlan, rollup, ppRead, ppExport, xlsExport, importFile, S, fcInfo, events, seedPlan, normPlan, render, openTask };
+boot();
+}
+</script>
+</body>
+</html>
